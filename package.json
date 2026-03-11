@@ -1,0 +1,58 @@
+{
+  "name": "physicaltest-web",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "type-check": "vue-tsc --build",
+    "lint": "run-s lint:oxlint lint:eslint",
+    "lint:oxlint": "oxlint . --fix",
+    "lint:eslint": "eslint . --fix --cache"
+  },
+  "dependencies": {
+    "naive-ui": "catalog:base",
+    "pinia": "catalog:base",
+    "unocss": "catalog:base",
+    "vue": "catalog:base",
+    "vue-router": "catalog:base"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "catalog:lint",
+    "@iconify/json": "catalog:plugins",
+    "@tsconfig/node24": "catalog:tsconfig",
+    "@types/node": "catalog:types",
+    "@unocss/eslint-config": "catalog:lint",
+    "@unocss/eslint-plugin": "catalog:lint",
+    "@unocss/preset-attributify": "catalog:plugins",
+    "@unocss/preset-icons": "catalog:plugins",
+    "@unocss/preset-rem-to-px": "catalog:plugins",
+    "@unocss/preset-tagify": "catalog:plugins",
+    "@unocss/preset-typography": "catalog:plugins",
+    "@unocss/preset-wind4": "catalog:plugins",
+    "@vitejs/plugin-vue": "catalog:plugins",
+    "@vue/eslint-config-typescript": "catalog:lint",
+    "@vue/tsconfig": "catalog:tsconfig",
+    "@vueuse/core": "catalog:plugins",
+    "eslint": "catalog:lint",
+    "eslint-plugin-format": "catalog:lint",
+    "eslint-plugin-oxlint": "catalog:lint",
+    "eslint-plugin-vue": "catalog:lint",
+    "jiti": "catalog:base",
+    "npm-run-all2": "catalog:base",
+    "oxlint": "catalog:lint",
+    "sass-embedded": "catalog:base",
+    "typescript": "catalog:base",
+    "unplugin-auto-import": "catalog:plugins",
+    "unplugin-vue-components": "catalog:plugins",
+    "vite": "catalog:base",
+    "vite-plugin-vue-devtools": "catalog:plugins",
+    "vue-tsc": "catalog:base"
+  }
+}
