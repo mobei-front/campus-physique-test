@@ -456,9 +456,6 @@ async function handleStatistics() {
         <NButton @click="handleImport">
           导入
         </NButton>
-        <NButton @click="showStatisticsModal = true">
-          统计分析
-        </NButton>
       </NSpace>
     </template>
 
