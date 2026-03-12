@@ -65,11 +65,6 @@ const menuOptions: MenuOption[] = [
         key: '/pc/system/audit-log',
         icon: () => h('div', { class: 'i-carbon-document-attachment' }),
       },
-      {
-        label: '系统设置',
-        key: '/pc/system/settings',
-        icon: () => h('div', { class: 'i-carbon-settings-adjust' }),
-      },
     ],
   },
 ]

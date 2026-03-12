@@ -118,17 +118,6 @@ export const pcSystemRoutes: RouteRecordRaw[] = [
           permissions: ['audit-log:read'],
         },
       },
-      {
-        path: 'settings',
-        name: 'PcSystemSettings',
-        component: () => import('@/views/pc/Settings.vue'),
-        meta: {
-          title: '系统设置',
-          icon: 'i-carbon-settings-adjust',
-          breadcrumb: true,
-          closable: true,
-        },
-      },
     ],
   },
 ]
