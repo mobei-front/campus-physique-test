@@ -103,10 +103,6 @@ const columns: DataTableColumns<DepartmentTreeResp> = [
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          onClick: () => handleCreateChild(row),
-        }, () => '添加子部门'),
-        h(NButton, {
-          size: 'small',
           onClick: () => handleEdit(row),
         }, () => '编辑'),
         h(NButton, {
@@ -158,35 +154,7 @@ function findNodeById(nodes: DepartmentTreeResp[], id: string): DepartmentTreeRe
   return null
 }
 
-function handleCreate() {
-  modalType.value = 'create'
-  Object.assign(formData, {
-    id: undefined,
-    name: '',
-    code: '',
-    parentId: undefined,
-    sort: 0,
-    description: '',
-    leaderId: undefined,
-    leaderName: '',
-  })
-  showModal.value = true
-}
 
-function handleCreateChild(row: DepartmentTreeResp) {
-  modalType.value = 'create'
-  Object.assign(formData, {
-    id: undefined,
-    name: '',
-    code: '',
-    parentId: row.id,
-    sort: 0,
-    description: '',
-    leaderId: undefined,
-    leaderName: '',
-  })
-  showModal.value = true
-}
 
 function handleEdit(row: DepartmentTreeResp) {
   modalType.value = 'edit'
@@ -213,18 +181,7 @@ async function handleSubmit() {
 
   await wrap(async () => {
     try {
-      if (modalType.value === 'create') {
-        const response = await departmentApi.create(formData)
-        if (response.code === 0) {
-          message.success('创建成功')
-          showModal.value = false
-          loadTree()
-        }
-        else {
-          message.error(response.message)
-        }
-      }
-      else if (formData.id) {
+      if (formData.id) {
         const response = await departmentApi.update(formData.id, formData)
         if (response.code === 0) {
           message.success('更新成功')
@@ -273,11 +230,7 @@ loadTree()
 
 <template>
   <NCard title="部门管理" :bordered="false">
-    <template #header-extra>
-      <NButton type="primary" @click="handleCreate">
-        新建部门
-      </NButton>
-    </template>
+
 
     <div class="department-layout">
       <div class="department-tree">
@@ -306,7 +259,7 @@ loadTree()
 
     <NModal
       v-model:show="showModal"
-      :title="modalType === 'create' ? '新建部门' : '编辑部门'"
+      title="编辑部门"
       preset="card"
       style="width: 500px"
     >

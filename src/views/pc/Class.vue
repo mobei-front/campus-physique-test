@@ -140,7 +140,7 @@ const columns: DataTableColumns<ClassResp> = [
   },
 ]
 
-const modalTitle = computed(() => modalType.value === 'create' ? '新建班级' : '编辑班级')
+const modalTitle = computed(() => '编辑班级')
 
 const departmentOptions = computed(() => {
   return departments.value.map(dept => ({
@@ -176,18 +176,7 @@ function handleReset() {
   handleSearch()
 }
 
-function handleCreate() {
-  fetchDepartments()
-  modalType.value = 'create'
-  Object.assign(formData, {
-    id: undefined,
-    name: '',
-    code: '',
-    departmentId: '',
-    headTeacherId: '',
-  })
-  showModal.value = true
-}
+
 
 function handleEdit(row: ClassResp) {
   fetchDepartments()
@@ -206,18 +195,7 @@ async function handleSubmit() {
   formLoading.value = true
 
   try {
-    if (modalType.value === 'create') {
-      const response = await classApi.create(formData)
-      if (response.code === 0) {
-        message.success('创建成功')
-        showModal.value = false
-        refresh()
-      }
-      else {
-        message.error(response.message)
-      }
-    }
-    else if (formData.id) {
+    if (formData.id) {
       const response = await classApi.update(formData.id, formData as UpdateClassRequest)
       if (response.code === 0) {
         message.success('更新成功')
@@ -266,11 +244,7 @@ function handleDelete(id: string) {
 
 <template>
   <NCard title="班级管理" :bordered="false">
-    <template #header-extra>
-      <NButton type="primary" @click="handleCreate">
-        新建班级
-      </NButton>
-    </template>
+
 
     <NSpace vertical size="large">
       <NForm :model="searchForm" layout="inline">

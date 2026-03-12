@@ -158,7 +158,7 @@ const columns: DataTableColumns<TermResp> = [
   },
 ]
 
-const modalTitle = computed(() => modalType.value === 'create' ? '新建学期' : '编辑学期')
+const modalTitle = computed(() => '编辑学期')
 
 function handleSearch() {
   search(searchForm)
@@ -173,17 +173,7 @@ function handleReset() {
   handleSearch()
 }
 
-function handleCreate() {
-  modalType.value = 'create'
-  Object.assign(formData, {
-    id: undefined,
-    name: '',
-    code: '',
-    startDate: '',
-    endDate: '',
-  })
-  showModal.value = true
-}
+
 
 function handleEdit(row: TermResp) {
   modalType.value = 'edit'
@@ -201,18 +191,7 @@ async function handleSubmit() {
   formLoading.value = true
 
   try {
-    if (modalType.value === 'create') {
-      const response = await termApi.create(formData)
-      if (response.code === 0) {
-        message.success('创建成功')
-        showModal.value = false
-        refresh()
-      }
-      else {
-        message.error(response.message)
-      }
-    }
-    else if (formData.id) {
+    if (formData.id) {
       const response = await termApi.update(formData.id, formData as UpdateTermRequest)
       if (response.code === 0) {
         message.success('更新成功')
@@ -279,14 +258,9 @@ async function getCurrentTerm() {
 <template>
   <NCard title="学期管理" :bordered="false">
     <template #header-extra>
-      <NSpace>
-        <NButton type="primary" @click="handleCreate">
-          新建学期
-        </NButton>
-        <NButton @click="getCurrentTerm">
-          获取当前学期
-        </NButton>
-      </NSpace>
+      <NButton @click="getCurrentTerm">
+        获取当前学期
+      </NButton>
     </template>
 
     <NSpace vertical size="large">
