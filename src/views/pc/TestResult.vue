@@ -1,3 +1,670 @@
+<script setup lang="ts">
+import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
+import type { CreateTestResultRequest, ListTestResultRequest, TestResultResp, TestResultStatisticsRequest, UpdateTestResultRequest } from '@/api'
+import {
+  NButton,
+  NCard,
+  NDataTable,
+  NDatePicker,
+  NForm,
+  NFormItem,
+  NGi,
+  NGrid,
+  NInput,
+  NModal,
+  NSelect,
+  NSpace,
+  NStatistic,
+} from 'naive-ui'
+import { computed, h, reactive, ref, watch } from 'vue'
+import { classApi, termApi, testItemApi, testResultApi } from '@/api'
+import FormModal from '@/components/common/FormModal.vue'
+import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
+import { useLoading } from '@/composables/useLoading'
+import { useTable } from '@/composables/useTable'
+
+const { message, dialog } = useNaiveUIHooks()
+const { wrap } = useLoading()
+
+const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+const searchForm = reactive<ListTestResultRequest>({
+  studentId: '',
+  studentName: '',
+  classId: '',
+  termId: '',
+  testItemId: '',
+  testDate: undefined,
+  testerId: '',
+})
+
+// 用于 NDatePicker 的响应式日期值
+const testDateValue = ref<any>(null)
+
+// 监听日期变化，同步到 searchForm
+watch(testDateValue, (newValue) => {
+  searchForm.testDate = newValue || undefined
+})
+
+const {
+  data: testResults,
+  loading,
+  pagination,
+  refresh,
+  search,
+  handlePageChange,
+  handlePageSizeChange,
+} = useTable<TestResultResp, ListTestResultRequest>({
+  requestFn: params => testResultApi.list(params),
+})
+
+const showModal = ref(false)
+const showStatisticsModal = ref(false)
+const modalType = ref<'create' | 'edit'>('create')
+const formLoading = ref(false)
+const formData = reactive<CreateTestResultRequest & { id?: string }>({
+  studentId: '',
+  studentName: '',
+  classId: '',
+  termId: '',
+  testItemId: '',
+  score: 0,
+  testDate: '',
+  testerId: '',
+})
+
+const statisticsFormRef = ref<FormInst | null>(null)
+const statisticsFormData = reactive<TestResultStatisticsRequest>({
+  classId: '',
+  termId: '',
+  testItemId: '',
+  startDate: '',
+  endDate: '',
+})
+
+const statisticsData = ref<{
+  average: number
+  highest: number
+  lowest: number
+  passRate: number
+  totalCount: number
+}>({
+  average: 0,
+  highest: 0,
+  lowest: 0,
+  passRate: 0,
+  totalCount: 0,
+})
+
+const classes = ref<Array<{ id: string, name: string }>>([])
+const terms = ref<Array<{ id: string, name: string }>>([])
+const testItems = ref<Array<{ id: string, name: string }>>([])
+
+const formRules: FormRules = {
+  studentId: [
+    { required: true, message: '请输入学生ID', trigger: 'blur' },
+  ],
+  studentName: [
+    { required: true, message: '请输入学生姓名', trigger: 'blur' },
+  ],
+  classId: [
+    { required: true, message: '请选择班级', trigger: 'change' },
+  ],
+  termId: [
+    { required: true, message: '请选择学期', trigger: 'change' },
+  ],
+  testItemId: [
+    { required: true, message: '请选择测试项目', trigger: 'change' },
+  ],
+  score: [
+    { required: true, message: '请输入分数', trigger: 'blur' },
+    { type: 'number', message: '请输入有效的分数', trigger: 'blur' },
+  ],
+  testDate: [
+    { required: true, message: '请选择测试日期', trigger: 'change' },
+  ],
+}
+
+const statisticsFormRules: FormRules = {
+  termId: [
+    { required: true, message: '请选择学期', trigger: 'change' },
+  ],
+  testItemId: [
+    { required: true, message: '请选择测试项目', trigger: 'change' },
+  ],
+}
+
+const columns: DataTableColumns<TestResultResp> = [
+  {
+    title: '学生ID',
+    key: 'studentId',
+    ellipsis: { tooltip: true },
+  },
+  {
+    title: '学生姓名',
+    key: 'studentName',
+    ellipsis: { tooltip: true },
+  },
+  {
+    title: '班级',
+    key: 'className',
+    ellipsis: { tooltip: true },
+  },
+  {
+    title: '学期',
+    key: 'termName',
+    ellipsis: { tooltip: true },
+  },
+  {
+    title: '测试项目',
+    key: 'testItemName',
+    ellipsis: { tooltip: true },
+  },
+  {
+    title: '分数',
+    key: 'score',
+    width: 100,
+  },
+  {
+    title: '单位',
+    key: 'unit',
+    width: 100,
+  },
+  {
+    title: '测试日期',
+    key: 'testDate',
+    width: 150,
+    render: row => dateFormatter.format(new Date(row.testDate)),
+  },
+  {
+    title: '测试员',
+    key: 'testerName',
+    ellipsis: { tooltip: true },
+  },
+  {
+    title: '操作',
+    key: 'actions',
+    width: 180,
+    fixed: 'right',
+    render: (row) => {
+      return h(NSpace, null, () => [
+        h(NButton, {
+          size: 'small',
+          onClick: () => handleEdit(row),
+        }, () => '编辑'),
+        h(NButton, {
+          size: 'small',
+          type: 'error',
+          onClick: () => handleDelete(row.id),
+        }, () => '删除'),
+      ])
+    },
+  },
+]
+
+const modalTitle = computed(() => modalType.value === 'create' ? '新建测试成绩' : '编辑测试成绩')
+
+const classOptions = computed(() => {
+  return classes.value.map(cls => ({
+    label: cls.name,
+    value: cls.id,
+  }))
+})
+
+const termOptions = computed(() => {
+  return terms.value.map(term => ({
+    label: term.name,
+    value: term.id,
+  }))
+})
+
+const testItemOptions = computed(() => {
+  return testItems.value.map(item => ({
+    label: item.name,
+    value: item.id,
+  }))
+})
+
+async function fetchOptions() {
+  await Promise.all([
+    fetchClasses(),
+    fetchTerms(),
+    fetchTestItems(),
+  ])
+}
+
+async function fetchClasses() {
+  if (classes.value.length > 0)
+    return
+
+  try {
+    const response = await classApi.getOptions()
+    if (response.code === 0 && response.data) {
+      classes.value = response.data
+    }
+  }
+  catch (err) {
+    message.error(err instanceof Error ? err.message : '获取班级列表失败')
+  }
+}
+
+async function fetchTerms() {
+  if (terms.value.length > 0)
+    return
+
+  try {
+    const response = await termApi.getOptions()
+    if (response.code === 0 && response.data) {
+      terms.value = response.data
+    }
+  }
+  catch (err) {
+    message.error(err instanceof Error ? err.message : '获取学期列表失败')
+  }
+}
+
+async function fetchTestItems() {
+  if (testItems.value.length > 0)
+    return
+
+  try {
+    const response = await testItemApi.getOptions()
+    if (response.code === 0 && response.data) {
+      testItems.value = response.data
+    }
+  }
+  catch (err) {
+    message.error(err instanceof Error ? err.message : '获取测试项目列表失败')
+  }
+}
+
+function handleSearch() {
+  search(searchForm)
+}
+
+function handleReset() {
+  searchForm.studentId = ''
+  searchForm.studentName = ''
+  searchForm.classId = ''
+  searchForm.termId = ''
+  searchForm.testItemId = ''
+  testDateValue.value = null
+  searchForm.testerId = ''
+  handleSearch()
+}
+
+function handleCreate() {
+  fetchOptions()
+  modalType.value = 'create'
+  Object.assign(formData, {
+    id: undefined,
+    studentId: '',
+    studentName: '',
+    classId: '',
+    termId: '',
+    testItemId: '',
+    score: 0,
+    testDate: '',
+    testerId: '',
+  })
+  showModal.value = true
+}
+
+function handleEdit(row: TestResultResp) {
+  fetchOptions()
+  modalType.value = 'edit'
+  Object.assign(formData, {
+    id: row.id,
+    studentId: row.studentId,
+    studentName: row.studentName,
+    classId: row.classId,
+    termId: row.termId,
+    testItemId: row.testItemId,
+    score: row.score,
+    testDate: row.testDate,
+    testerId: row.testerId || '',
+  })
+  showModal.value = true
+}
+
+async function handleSubmit() {
+  formLoading.value = true
+
+  try {
+    if (modalType.value === 'create') {
+      const response = await testResultApi.create(formData)
+      if (response.code === 0) {
+        message.success('创建成功')
+        showModal.value = false
+        refresh()
+      }
+      else {
+        message.error(response.message)
+      }
+    }
+    else if (formData.id) {
+      const response = await testResultApi.update(formData.id, formData as UpdateTestResultRequest)
+      if (response.code === 0) {
+        message.success('更新成功')
+        showModal.value = false
+        refresh()
+      }
+      else {
+        message.error(response.message)
+      }
+    }
+  }
+  catch (err) {
+    message.error(err instanceof Error ? err.message : '操作失败')
+  }
+  finally {
+    formLoading.value = false
+  }
+}
+
+function handleDelete(id: string) {
+  dialog.warning({
+    title: '确认删除',
+    content: '确定要删除该测试成绩吗？此操作不可恢复。',
+    positiveText: '确认删除',
+    negativeText: '取消',
+    onPositiveClick: async () => {
+      await wrap(async () => {
+        try {
+          const response = await testResultApi.delete(id)
+          if (response.code === 0) {
+            message.success('删除成功')
+            refresh()
+          }
+          else {
+            message.error(response.message)
+          }
+        }
+        catch (err) {
+          message.error(err instanceof Error ? err.message : '删除失败')
+        }
+      })
+    },
+  })
+}
+
+async function handleExport() {
+  await wrap(async () => {
+    try {
+      const blob = await testResultApi.export(searchForm)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `测试成绩_${new Date().toISOString().slice(0, 10)}.xlsx`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      message.success('导出成功')
+    }
+    catch (err) {
+      message.error(err instanceof Error ? err.message : '导出失败')
+    }
+  })
+}
+
+function handleImport() {
+  // 这里可以添加文件上传逻辑
+  message.info('导入功能开发中')
+}
+
+async function handleStatistics() {
+  try {
+    await statisticsFormRef.value?.validate()
+  }
+  catch {
+    return
+  }
+
+  await wrap(async () => {
+    try {
+      const response = await testResultApi.statistics(statisticsFormData)
+      if (response.code === 0 && response.data) {
+        statisticsData.value = response.data
+        showStatisticsModal.value = true
+      }
+      else {
+        message.error(response.message)
+      }
+    }
+    catch (err) {
+      message.error(err instanceof Error ? err.message : '获取统计数据失败')
+    }
+  })
+}
+</script>
+
 <template>
-  <div>测试成绩</div>
+  <NCard title="测试成绩管理" :bordered="false">
+    <template #header-extra>
+      <NSpace>
+        <NButton type="primary" @click="handleCreate">
+          新建测试成绩
+        </NButton>
+        <NButton @click="handleExport">
+          导出
+        </NButton>
+        <NButton @click="handleImport">
+          导入
+        </NButton>
+        <NButton @click="showStatisticsModal = true">
+          统计分析
+        </NButton>
+      </NSpace>
+    </template>
+
+    <NSpace vertical size="large">
+      <NForm :model="searchForm" layout="inline">
+        <NFormItem label="学生ID">
+          <NInput
+            v-model:value="searchForm.studentId"
+            placeholder="请输入学生ID"
+            clearable
+            @keyup.enter="handleSearch"
+          />
+        </NFormItem>
+        <NFormItem label="学生姓名">
+          <NInput
+            v-model:value="searchForm.studentName"
+            placeholder="请输入学生姓名"
+            clearable
+            @keyup.enter="handleSearch"
+          />
+        </NFormItem>
+        <NFormItem label="班级">
+          <NSelect
+            v-model:value="searchForm.classId"
+            :options="classOptions"
+            placeholder="请选择班级"
+            clearable
+          />
+        </NFormItem>
+        <NFormItem label="学期">
+          <NSelect
+            v-model:value="searchForm.termId"
+            :options="termOptions"
+            placeholder="请选择学期"
+            clearable
+          />
+        </NFormItem>
+        <NFormItem label="测试项目">
+          <NSelect
+            v-model:value="searchForm.testItemId"
+            :options="testItemOptions"
+            placeholder="请选择测试项目"
+            clearable
+          />
+        </NFormItem>
+        <NFormItem label="测试日期">
+          <NDatePicker
+            v-model:value="testDateValue"
+            type="date"
+            placeholder="请选择测试日期"
+            clearable
+          />
+        </NFormItem>
+        <NFormItem>
+          <NSpace>
+            <NButton type="primary" @click="handleSearch">
+              查询
+            </NButton>
+            <NButton @click="handleReset">
+              重置
+            </NButton>
+          </NSpace>
+        </NFormItem>
+      </NForm>
+
+      <NDataTable
+        :columns="columns"
+        :data="testResults"
+        :loading="loading"
+        :pagination="pagination"
+        :scroll-x="1400"
+        remote
+        @update:page="handlePageChange"
+        @update:page-size="handlePageSizeChange"
+      />
+    </NSpace>
+
+    <FormModal
+      v-model:show="showModal"
+      :title="modalTitle"
+      :loading="formLoading"
+      :form-model="formData"
+      :form-rules="formRules"
+      :fields="[
+        {
+          name: 'studentId',
+          label: '学生ID',
+          type: 'input',
+          placeholder: '请输入学生ID',
+        },
+        {
+          name: 'studentName',
+          label: '学生姓名',
+          type: 'input',
+          placeholder: '请输入学生姓名',
+        },
+        {
+          name: 'classId',
+          label: '班级',
+          type: 'select',
+          placeholder: '请选择班级',
+          options: classOptions,
+        },
+        {
+          name: 'termId',
+          label: '学期',
+          type: 'select',
+          placeholder: '请选择学期',
+          options: termOptions,
+        },
+        {
+          name: 'testItemId',
+          label: '测试项目',
+          type: 'select',
+          placeholder: '请选择测试项目',
+          options: testItemOptions,
+        },
+        {
+          name: 'score',
+          label: '分数',
+          type: 'number',
+          min: 0,
+        },
+        {
+          name: 'testDate',
+          label: '测试日期',
+          type: 'date',
+          placeholder: '请选择测试日期',
+        },
+        {
+          name: 'testerId',
+          label: '测试员',
+          type: 'input',
+          placeholder: '请输入测试员ID',
+        },
+      ]"
+      @submit="handleSubmit"
+      @cancel="showModal = false"
+    />
+
+    <NModal
+      v-model:show="showStatisticsModal"
+      title="测试成绩统计"
+      preset="card"
+      style="width: 600px"
+    >
+      <NForm
+        ref="statisticsFormRef"
+        :model="statisticsFormData"
+        :rules="statisticsFormRules"
+        layout="vertical"
+      >
+        <NFormItem label="班级">
+          <NSelect
+            v-model:value="statisticsFormData.classId"
+            :options="classOptions"
+            placeholder="请选择班级（可选）"
+            clearable
+          />
+        </NFormItem>
+        <NFormItem label="学期" path="termId">
+          <NSelect
+            v-model:value="statisticsFormData.termId"
+            :options="termOptions"
+            placeholder="请选择学期"
+          />
+        </NFormItem>
+        <NFormItem label="测试项目" path="testItemId">
+          <NSelect
+            v-model:value="statisticsFormData.testItemId"
+            :options="testItemOptions"
+            placeholder="请选择测试项目"
+          />
+        </NFormItem>
+        <NFormItem>
+          <NButton type="primary" @click="handleStatistics">
+            生成统计
+          </NButton>
+        </NFormItem>
+      </NForm>
+
+      <div v-if="statisticsData.totalCount > 0" class="mt-4">
+        <NGrid :cols="3" :col-gap="12">
+          <NGi>
+            <NStatistic label="平均分" :value="statisticsData.average.toFixed(2)" />
+          </NGi>
+          <NGi>
+            <NStatistic label="最高分" :value="statisticsData.highest" />
+          </NGi>
+          <NGi>
+            <NStatistic label="最低分" :value="statisticsData.lowest" />
+          </NGi>
+          <NGi>
+            <NStatistic label="及格率" :value="`${(statisticsData.passRate * 100).toFixed(2)}%`" />
+          </NGi>
+          <NGi>
+            <NStatistic label="总人数" :value="statisticsData.totalCount" />
+          </NGi>
+        </NGrid>
+      </div>
+    </NModal>
+  </NCard>
 </template>
+
+<style scoped>
+.mt-4 {
+  margin-top: 16px;
+}
+</style>

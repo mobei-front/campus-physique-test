@@ -216,13 +216,14 @@ async function tryRefreshToken(): Promise<string | null> {
 /**
  * 统一请求函数
  */
-async function request<T>(path: string, config: RequestConfig = {}): Promise<ApiResponse<T>> {
+async function request<T>(path: string, config: RequestConfig = {}): Promise<ApiResponse<T> | Blob | string> {
   const {
     params,
     body,
     timeout = DEFAULT_TIMEOUT,
     skipAuth = false,
     headers: customHeaders,
+    responseType = 'json',
     ...restConfig
   } = await interceptorManager.runRequestInterceptors(config)
 
@@ -274,7 +275,15 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
             headers,
             body: body ? JSON.stringify(body) : undefined,
           })
-          return handleResponse<T>(retryResponse)
+          if (responseType === 'json') {
+            return handleResponse<T>(retryResponse)
+          }
+          else if (responseType === 'blob') {
+            return retryResponse.blob()
+          }
+          else {
+            return retryResponse.text()
+          }
         }
         else {
           // 刷新失败，清除 Token 并抛出错误
@@ -294,7 +303,15 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
                 headers,
                 body: body ? JSON.stringify(body) : undefined,
               })
-              resolve(handleResponse<T>(retryResponse))
+              if (responseType === 'json') {
+                resolve(handleResponse<T>(retryResponse))
+              }
+              else if (responseType === 'blob') {
+                resolve(retryResponse.blob())
+              }
+              else {
+                resolve(retryResponse.text())
+              }
             }
             catch (err) {
               reject(err)
@@ -304,7 +321,16 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
       }
     }
 
-    return handleResponse<T>(response)
+    // 根据 responseType 处理响应
+    if (responseType === 'json') {
+      return handleResponse<T>(response)
+    }
+    else if (responseType === 'blob') {
+      return response.blob()
+    }
+    else {
+      return response.text()
+    }
   }
   catch (error) {
     clearTimeout(timeoutId)
@@ -381,23 +407,43 @@ async function handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
 
 export const http = {
   get: <T>(path: string, config?: RequestConfig): Promise<ApiResponse<T>> => {
-    return request<T>(path, { ...config, method: 'GET' })
+    return request<T>(path, { ...config, method: 'GET' }) as Promise<ApiResponse<T>>
   },
 
   post: <T>(path: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> => {
-    return request<T>(path, { ...config, method: 'POST', body })
+    return request<T>(path, { ...config, method: 'POST', body }) as Promise<ApiResponse<T>>
   },
 
   put: <T>(path: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> => {
-    return request<T>(path, { ...config, method: 'PUT', body })
+    return request<T>(path, { ...config, method: 'PUT', body }) as Promise<ApiResponse<T>>
   },
 
   patch: <T>(path: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> => {
-    return request<T>(path, { ...config, method: 'PATCH', body })
+    return request<T>(path, { ...config, method: 'PATCH', body }) as Promise<ApiResponse<T>>
   },
 
   delete: <T>(path: string, config?: RequestConfig): Promise<ApiResponse<T>> => {
-    return request<T>(path, { ...config, method: 'DELETE' })
+    return request<T>(path, { ...config, method: 'DELETE' }) as Promise<ApiResponse<T>>
+  },
+
+  // 特殊方法：处理 blob 类型响应
+  getBlob: (path: string, config?: RequestConfig): Promise<Blob> => {
+    return request<Blob>(path, { ...config, method: 'GET', responseType: 'blob' }) as Promise<Blob>
+  },
+
+  // 特殊方法：处理 text 类型响应
+  getText: (path: string, config?: RequestConfig): Promise<string> => {
+    return request<string>(path, { ...config, method: 'GET', responseType: 'text' }) as Promise<string>
+  },
+
+  // 特殊方法：处理 blob 类型的 post 请求
+  postBlob: (path: string, body?: unknown, config?: RequestConfig): Promise<Blob> => {
+    return request<Blob>(path, { ...config, method: 'POST', body, responseType: 'blob' }) as Promise<Blob>
+  },
+
+  // 特殊方法：处理 text 类型的 post 请求
+  postText: (path: string, body?: unknown, config?: RequestConfig): Promise<string> => {
+    return request<string>(path, { ...config, method: 'POST', body, responseType: 'text' }) as Promise<string>
   },
 }
 

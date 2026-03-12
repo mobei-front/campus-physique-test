@@ -12,10 +12,15 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     CasLoginForm: typeof import('./src/components/auth/login/CasLoginForm.vue')['default']
+    EditForm: typeof import('./src/components/common/EditForm.vue')['default']
+    FormModal: typeof import('./src/components/common/FormModal.vue')['default']
     Header: typeof import('./src/components/layouts/pc/Header.vue')['default']
     LoginForm: typeof import('./src/components/auth/login/LoginForm.vue')['default']
     Logo: typeof import('./src/components/layouts/pc/Logo.vue')['default']
     Menu: typeof import('./src/components/layouts/pc/Menu.vue')['default']
+    NForm: typeof import('naive-ui')['NForm']
+    NFormItem: typeof import('naive-ui')['NFormItem']
+    NModal: typeof import('naive-ui')['NModal']
     RegisterForm: typeof import('./src/components/auth/login/RegisterForm.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

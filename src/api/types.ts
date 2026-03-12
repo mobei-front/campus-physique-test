@@ -22,9 +22,9 @@ export interface PageData<T> {
   list: T[]
   pagination: {
     page: number
-    page_size: number
+    pageSize: number
     total: number
-    total_pages: number
+    totalPages: number
   }
 }
 
@@ -721,6 +721,285 @@ export interface DatabaseStatsResp {
   waitDuration: number
 }
 
+// ==================== 班级管理相关类型 ====================
+
+/**
+ * 班级响应数据
+ */
+export interface ClassResp {
+  id: string
+  name: string
+  code: string
+  departmentId: string
+  departmentName: string
+  headTeacherId?: string
+  headTeacherName: string
+  studentCount: number
+  status: number
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * 班级列表请求参数
+ */
+export interface ListClassRequest extends PageRequest {
+  name?: string
+  code?: string
+  departmentId?: string
+  status?: number
+}
+
+/**
+ * 创建班级请求
+ */
+export interface CreateClassRequest {
+  name: string
+  code: string
+  departmentId: string
+  headTeacherId?: string
+}
+
+/**
+ * 更新班级请求
+ */
+export interface UpdateClassRequest {
+  name: string
+  code: string
+  departmentId: string
+  headTeacherId?: string
+}
+
+/**
+ * 部分更新班级请求
+ */
+export interface PatchClassRequest {
+  name?: string
+  code?: string
+  departmentId?: string
+  headTeacherId?: string
+  status?: number
+}
+
+// ==================== 学期管理相关类型 ====================
+
+/**
+ * 学期响应数据
+ */
+export interface TermResp {
+  id: string
+  name: string
+  code: string
+  startDate: string
+  endDate: string
+  status: number
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * 学期列表请求参数
+ */
+export interface ListTermRequest extends PageRequest {
+  name?: string
+  code?: string
+  status?: number
+  startDate?: string
+  endDate?: string
+}
+
+/**
+ * 创建学期请求
+ */
+export interface CreateTermRequest {
+  name: string
+  code: string
+  startDate: string
+  endDate: string
+}
+
+/**
+ * 更新学期请求
+ */
+export interface UpdateTermRequest {
+  name: string
+  code: string
+  startDate: string
+  endDate: string
+}
+
+/**
+ * 部分更新学期请求
+ */
+export interface PatchTermRequest {
+  name?: string
+  code?: string
+  startDate?: string
+  endDate?: string
+  status?: number
+}
+
+// ==================== 测试项目相关类型 ====================
+
+/**
+ * 测试项目响应数据
+ */
+export interface TestItemResp {
+  id: string
+  name: string
+  code: string
+  description: string
+  unit: string
+  minValue?: number
+  maxValue?: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * 测试项目列表请求参数
+ */
+export interface ListTestItemRequest extends PageRequest {
+  name?: string
+  code?: string
+  isActive?: number
+}
+
+/**
+ * 创建测试项目请求
+ */
+export interface CreateTestItemRequest {
+  name: string
+  description?: string
+  unit: string
+  minValue?: number | null
+  maxValue?: number | null
+}
+
+/**
+ * 更新测试项目请求
+ */
+export interface UpdateTestItemRequest {
+  name: string
+  code: string
+  description?: string
+  unit: string
+  minScore?: number
+  maxScore?: number
+}
+
+/**
+ * 部分更新测试项目请求
+ */
+export interface PatchTestItemRequest {
+  name?: string
+  code?: string
+  description?: string
+  unit?: string
+  minScore?: number
+  maxScore?: number
+  status?: number
+}
+
+// ==================== 测试结果相关类型 ====================
+
+/**
+ * 测试结果响应数据
+ */
+export interface TestResultResp {
+  id: string
+  studentId: string
+  studentName: string
+  classId: string
+  className: string
+  termId: string
+  termName: string
+  testItemId: string
+  testItemName: string
+  score: number
+  unit: string
+  testDate: string
+  testerId?: string
+  testerName: string
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * 测试结果列表请求参数
+ */
+export interface ListTestResultRequest extends PageRequest {
+  studentId?: string
+  studentName?: string
+  classId?: string
+  termId?: string
+  testItemId?: string
+  testDate?: string
+  testerId?: string
+}
+
+/**
+ * 创建测试结果请求
+ */
+export interface CreateTestResultRequest {
+  studentId: string
+  studentName: string
+  classId: string
+  termId: string
+  testItemId: string
+  score: number
+  testDate: string
+  testerId?: string
+}
+
+/**
+ * 更新测试结果请求
+ */
+export interface UpdateTestResultRequest {
+  studentId: string
+  studentName: string
+  classId: string
+  termId: string
+  testItemId: string
+  score: number
+  testDate: string
+  testerId?: string
+}
+
+/**
+ * 批量创建测试结果请求
+ */
+export interface BatchCreateTestResultRequest {
+  results: Omit<CreateTestResultRequest, 'id'>[]
+}
+
+/**
+ * 测试结果统计请求
+ */
+export interface TestResultStatisticsRequest {
+  classId?: string
+  termId: string
+  testItemId: string
+  startDate?: string
+  endDate?: string
+}
+
+/**
+ * 测试结果统计响应
+ */
+export interface TestResultStatisticsResp {
+  average: number
+  highest: number
+  lowest: number
+  passRate: number
+  totalCount: number
+  data: Array<{
+    score: number
+    count: number
+  }>
+}
+
 // ==================== 请求配置类型 ====================
 
 /**
@@ -731,6 +1010,7 @@ export interface RequestConfig extends Omit<RequestInit, 'body'> {
   body?: unknown
   timeout?: number
   skipAuth?: boolean
+  responseType?: 'json' | 'blob' | 'text'
 }
 
 /**
