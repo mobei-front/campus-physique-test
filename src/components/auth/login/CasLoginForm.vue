@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { NButton, NSpace } from 'naive-ui'
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { casApi } from '@/api'
 import { useAppMessage } from '@/composables'
 
-const router = useRouter()
 const { error, loading: showLoading } = useAppMessage()
 
 const loading = ref(false)

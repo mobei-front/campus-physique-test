@@ -1,17 +1,22 @@
+import { createGlobalState } from '@vueuse/core'
 import { ref } from 'vue'
-
-const globalLoading = ref(false)
-const loadingCount = ref(0)
-const loadingText = ref('')
 
 export interface UseLoadingOptions {
   text?: string
 }
 
+const useGlobalLoadingState = createGlobalState(() => ({
+  loading: ref(false),
+  loadingCount: ref(0),
+  loadingText: ref(''),
+}))
+
 export function useLoading() {
+  const { loading, loadingCount, loadingText } = useGlobalLoadingState()
+
   function start(options?: UseLoadingOptions): void {
     loadingCount.value++
-    globalLoading.value = true
+    loading.value = true
     if (options?.text) {
       loadingText.value = options.text
     }
@@ -22,14 +27,14 @@ export function useLoading() {
       loadingCount.value--
     }
     if (loadingCount.value === 0) {
-      globalLoading.value = false
+      loading.value = false
       loadingText.value = ''
     }
   }
 
   function forceStop(): void {
     loadingCount.value = 0
-    globalLoading.value = false
+    loading.value = false
     loadingText.value = ''
   }
 
@@ -44,7 +49,7 @@ export function useLoading() {
   }
 
   return {
-    loading: globalLoading,
+    loading,
     loadingCount,
     loadingText,
     start,

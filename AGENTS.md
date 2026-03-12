@@ -8,18 +8,18 @@
 
 ### 技术栈
 
-| 类别 | 技术 | 版本 |
-|------|------|------|
-| 前端框架 | Vue 3 (Composition API + `<script setup>`) | ^3.5.29 |
-| 构建工具 | Vite | ^7.3.1 |
-| CSS 框架 | UnoCSS (Wind4 preset + Attributify + Icons + Typography) | ^66.6.6 |
-| UI 组件库 | Naive UI | ^2.44.1 |
-| 状态管理 | Pinia | ^3.0.4 |
-| 路由 | Vue Router | ^5.0.3 |
-| 类型检查 | TypeScript | ~5.9.3 |
-| 样式预处理器 | Sass (Embedded) | ^1.97.3 |
-| 工具库 | VueUse | ^14.2.1 |
-| 代码规范 | ESLint + Oxlint | ^10.0.2 / ~1.50.0 |
+| 类别         | 技术                                                     | 版本              |
+| ------------ | -------------------------------------------------------- | ----------------- |
+| 前端框架     | Vue 3 (Composition API + `<script setup>`)               | ^3.5.29           |
+| 构建工具     | Vite                                                     | ^7.3.1            |
+| CSS 框架     | UnoCSS (Wind4 preset + Attributify + Icons + Typography) | ^66.6.6           |
+| UI 组件库    | Naive UI                                                 | ^2.44.1           |
+| 状态管理     | Pinia                                                    | ^3.0.4            |
+| 路由         | Vue Router                                               | ^5.0.3            |
+| 类型检查     | TypeScript                                               | ~5.9.3            |
+| 样式预处理器 | Sass (Embedded)                                          | ^1.97.3           |
+| 工具库       | VueUse                                                   | ^14.2.1           |
+| 代码规范     | ESLint + Oxlint                                          | ^10.0.2 / ~1.50.0 |
 
 ### 目录结构
 
@@ -174,6 +174,7 @@ pnpm lint:eslint
 项目使用 `.env` 文件进行环境配置：
 
 **.env (基础配置)**:
+
 ```bash
 VITE_API_BASE_URL = /api
 VITE_APP_NAME = 数智体测管理平台
@@ -182,6 +183,7 @@ VITE_CAS_LOGIN_URL = /api/v1/cas/login
 ```
 
 **.env.development (开发环境)**:
+
 ```bash
 VITE_APP_API_BASE_URL=http://127.0.0.1:8080
 ```
@@ -281,15 +283,15 @@ shortcuts: {
 export const useUserStore = defineStore('user', () => {
   // State
   const user = ref<UserResp | null>(null)
-  
+
   // Getters
   const isLoggedIn = computed(() => !!user.value)
-  
+
   // Actions
   async function login(credentials: LoginRequest): Promise<boolean> {
     // ...
   }
-  
+
   return { user, isLoggedIn, login }
 })
 
@@ -325,16 +327,16 @@ if (import.meta.hot) {
 
 ### 主要 API 模块
 
-| 模块 | 文件 | 说明 |
-|------|------|------|
-| 认证模块 | `auth.ts` | 用户注册、登录、登出、令牌刷新 |
-| 用户管理 | `user.ts` | 用户列表、详情、创建、更新、删除 |
-| 角色管理 | `role.ts` | 角色列表、权限分配、用户角色管理 |
-| 部门管理 | `department.ts` | 部门树、组织架构、用户部门分配 |
-| 权限管理 | `casbin.ts` | Casbin 权限策略、RBAC 模型 |
-| CAS 登录 | `cas.ts` | CAS 单点登录集成 |
-| 审计日志 | `audit-log.ts` | 操作审计日志查询 |
-| 系统日志 | `system-log.ts` | 系统运行日志查询 |
+| 模块     | 文件            | 说明                             |
+| -------- | --------------- | -------------------------------- |
+| 认证模块 | `auth.ts`       | 用户注册、登录、登出、令牌刷新   |
+| 用户管理 | `user.ts`       | 用户列表、详情、创建、更新、删除 |
+| 角色管理 | `role.ts`       | 角色列表、权限分配、用户角色管理 |
+| 部门管理 | `department.ts` | 部门树、组织架构、用户部门分配   |
+| 权限管理 | `casbin.ts`     | Casbin 权限策略、RBAC 模型       |
+| CAS 登录 | `cas.ts`        | CAS 单点登录集成                 |
+| 审计日志 | `audit-log.ts`  | 操作审计日志查询                 |
+| 系统日志 | `system-log.ts` | 系统运行日志查询                 |
 
 详细的 API 文档请参考 [FRONTEND_API.md](./FRONTEND_API.md)。
 
@@ -418,13 +420,13 @@ if (import.meta.hot) {
 
 ## 常见问题与解决方案
 
-| 问题 | 解决方案 |
-|------|----------|
-| 类型检查错误 | 运行 `pnpm type-check` 查看详细错误信息 |
-| 样式不生效 | 检查 UnoCSS 配置和类名拼写 |
-| API 请求失败 | 检查环境变量和网络配置，确认后端服务运行 |
-| 组件未注册 | 确保组件路径正确，检查 unplugin-vue-components 配置 |
-| 主题切换不生效 | 检查 useAppStore 的 isDark computed 和 watch |
+| 问题           | 解决方案                                            |
+| -------------- | --------------------------------------------------- |
+| 类型检查错误   | 运行 `pnpm type-check` 查看详细错误信息             |
+| 样式不生效     | 检查 UnoCSS 配置和类名拼写                          |
+| API 请求失败   | 检查环境变量和网络配置，确认后端服务运行            |
+| 组件未注册     | 确保组件路径正确，检查 unplugin-vue-components 配置 |
+| 主题切换不生效 | 检查 useAppStore 的 isDark computed 和 watch        |
 
 ## 团队协作
 
@@ -446,16 +448,16 @@ if (import.meta.hot) {
 
 项目提供了一套完整的组合式函数，用于处理常见业务场景：
 
-| 函数 | 用途 |
-|------|------|
-| `useAppEnhancements` | 应用级别增强功能 |
-| `useBreadcrumb` | 面包屑导航管理 |
-| `useForm` | 表单验证和提交处理 |
-| `useLoading` | 加载状态管理 |
-| `useMessage` | 消息提示封装 |
-| `useNetworkStatus` | 网络状态检测 |
-| `usePermission` | 权限检查和控制 |
-| `useRequest` | 请求状态管理 |
-| `useResponsive` | 响应式布局检测 |
-| `useRouteEnhancements` | 路由增强功能 |
-| `useTable` | 表格数据和分页管理 |
+| 函数                   | 用途               |
+| ---------------------- | ------------------ |
+| `useAppEnhancements`   | 应用级别增强功能   |
+| `useBreadcrumb`        | 面包屑导航管理     |
+| `useForm`              | 表单验证和提交处理 |
+| `useLoading`           | 加载状态管理       |
+| `useMessage`           | 消息提示封装       |
+| `useNetworkStatus`     | 网络状态检测       |
+| `usePermission`        | 权限检查和控制     |
+| `useRequest`           | 请求状态管理       |
+| `useResponsive`        | 响应式布局检测     |
+| `useRouteEnhancements` | 路由增强功能       |
+| `useTable`             | 表格数据和分页管理 |

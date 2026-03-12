@@ -1,6 +1,7 @@
 import type { DataTableColumns, DataTableRowKey, PaginationProps } from 'naive-ui'
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 import type { ApiError, ApiResponse, PageData, PageRequest } from '@/api'
+import { tryOnMounted } from '@vueuse/core'
 import { computed, ref, shallowRef } from 'vue'
 
 export interface UseTableOptions<T, R extends PageRequest> {
@@ -140,9 +141,11 @@ export function useTable<T, R extends PageRequest = PageRequest>(
     return rowKey(row)
   }
 
-  if (immediate) {
-    fetchData()
-  }
+  tryOnMounted(() => {
+    if (immediate) {
+      fetchData()
+    }
+  })
 
   return {
     data,

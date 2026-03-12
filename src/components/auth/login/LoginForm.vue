@@ -89,6 +89,7 @@ function handleKeydown(e: KeyboardEvent) {
         <NInput
           v-model:value="formData.userName"
           placeholder="请输入用户名"
+          autocomplete="username"
           :disabled="loading"
           clearable
         />
@@ -98,6 +99,7 @@ function handleKeydown(e: KeyboardEvent) {
           v-model:value="formData.password"
           type="password"
           placeholder="请输入密码"
+          autocomplete="current-password"
           show-password-on="click"
           :disabled="loading"
           clearable

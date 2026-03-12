@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
-import type { CreateUserRequest, ListUserRequest, UserResp } from '@/api'
+import type { CreateUserRequest, ListUserRequest, RoleSimpleResp, UserResp } from '@/api'
 import {
   NButton,
   NCard,
@@ -9,17 +9,27 @@ import {
   NFormItem,
   NInput,
   NModal,
+  NSelect,
   NSpace,
   NTag,
 } from 'naive-ui'
 import { computed, h, reactive, ref } from 'vue'
-import { userApi } from '@/api'
+import { casbinApi, roleApi, userApi } from '@/api'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
 import { useLoading } from '@/composables/useLoading'
 import { useTable } from '@/composables/useTable'
 
 const { message, dialog } = useNaiveUIHooks()
 const { wrap } = useLoading()
+
+const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
 
 const searchForm = reactive<ListUserRequest>({
   userName: '',
@@ -50,6 +60,16 @@ const formData = reactive<CreateUserRequest & { id?: string }>({
   phone: '',
 })
 
+const showRoleModal = ref(false)
+const roleFormRef = ref<FormInst | null>(null)
+const roleFormData = reactive({
+  userId: '',
+  userName: '',
+  roleCode: '',
+  departmentId: 'default',
+})
+const roles = ref<RoleSimpleResp[]>([])
+
 const formRules: FormRules = {
   userName: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -62,6 +82,12 @@ const formRules: FormRules = {
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
     { min: 6, max: 20, message: '密码长度为6-20个字符', trigger: 'blur' },
+  ],
+}
+
+const roleFormRules: FormRules = {
+  roleCode: [
+    { required: true, message: '请选择角色', trigger: 'change' },
   ],
 }
 
@@ -108,12 +134,12 @@ const columns: DataTableColumns<UserResp> = [
     title: '创建时间',
     key: 'createdAt',
     width: 180,
-    render: row => new Date(row.createdAt).toLocaleString(),
+    render: row => dateTimeFormatter.format(new Date(row.createdAt)),
   },
   {
     title: '操作',
     key: 'actions',
-    width: 180,
+    width: 240,
     fixed: 'right',
     render: (row) => {
       return h(NSpace, null, () => [
@@ -121,6 +147,11 @@ const columns: DataTableColumns<UserResp> = [
           size: 'small',
           onClick: () => handleEdit(row),
         }, () => '编辑'),
+        h(NButton, {
+          size: 'small',
+          type: 'info',
+          onClick: () => handleAssignRole(row),
+        }, () => '分配角色'),
         h(NButton, {
           size: 'small',
           type: 'error',
@@ -132,6 +163,28 @@ const columns: DataTableColumns<UserResp> = [
 ]
 
 const modalTitle = computed(() => modalType.value === 'create' ? '新建用户' : '编辑用户')
+
+const roleOptions = computed(() => {
+  return roles.value.map(role => ({
+    label: `${role.name} (${role.code})`,
+    value: role.code,
+  }))
+})
+
+async function fetchRoles() {
+  if (roles.value.length > 0)
+    return
+
+  try {
+    const response = await roleApi.all()
+    if (response.code === 0 && response.data) {
+      roles.value = response.data
+    }
+  }
+  catch (err) {
+    message.error(err instanceof Error ? err.message : '获取角色列表失败')
+  }
+}
 
 function handleSearch() {
   search(searchForm)
@@ -168,6 +221,17 @@ function handleEdit(row: UserResp) {
     phone: row.phone,
   })
   showModal.value = true
+}
+
+async function handleAssignRole(row: UserResp) {
+  await fetchRoles()
+  Object.assign(roleFormData, {
+    userId: row.id,
+    userName: row.userName,
+    roleCode: '',
+    departmentId: 'default',
+  })
+  showRoleModal.value = true
 }
 
 async function handleSubmit() {
@@ -208,6 +272,36 @@ async function handleSubmit() {
     }
     catch (err) {
       message.error(err instanceof Error ? err.message : '操作失败')
+    }
+  })
+}
+
+async function handleRoleSubmit() {
+  try {
+    await roleFormRef.value?.validate()
+  }
+  catch {
+    return
+  }
+
+  await wrap(async () => {
+    try {
+      const response = await casbinApi.assignRole({
+        userId: roleFormData.userId,
+        roleCode: roleFormData.roleCode,
+        departmentId: roleFormData.departmentId,
+      })
+      if (response.code === 0) {
+        message.success('角色分配成功')
+        showRoleModal.value = false
+        refresh()
+      }
+      else {
+        message.error(response.message)
+      }
+    }
+    catch (err) {
+      message.error(err instanceof Error ? err.message : '角色分配失败')
     }
   })
 }
@@ -337,6 +431,42 @@ function handleDelete(id: string) {
             取消
           </NButton>
           <NButton type="primary" @click="handleSubmit">
+            确定
+          </NButton>
+        </NSpace>
+      </template>
+    </NModal>
+
+    <NModal
+      v-model:show="showRoleModal"
+      title="分配角色"
+      preset="card"
+      style="width: 500px"
+    >
+      <NForm
+        ref="roleFormRef"
+        :model="roleFormData"
+        :rules="roleFormRules"
+        label-placement="left"
+        label-width="80"
+      >
+        <NFormItem label="用户名">
+          <NInput :value="roleFormData.userName" disabled />
+        </NFormItem>
+        <NFormItem label="角色" path="roleCode">
+          <NSelect
+            v-model:value="roleFormData.roleCode"
+            :options="roleOptions"
+            placeholder="请选择角色"
+          />
+        </NFormItem>
+      </NForm>
+      <template #footer>
+        <NSpace justify="end">
+          <NButton @click="showRoleModal = false">
+            取消
+          </NButton>
+          <NButton type="primary" @click="handleRoleSubmit">
             确定
           </NButton>
         </NSpace>

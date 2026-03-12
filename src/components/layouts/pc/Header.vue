@@ -10,16 +10,14 @@ import {
 import { computed, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
-import { useAppStore, useUserStore } from '@/stores'
+import { useUserStore } from '@/stores'
 
 const router = useRouter()
 const userStore = useUserStore()
-const appStore = useAppStore()
 const { message, dialog } = useNaiveUIHooks()
 
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 
-const isDark = computed(() => appStore.isDark)
 const userName = computed(() => userStore.displayName || '未登录')
 const userRole = computed(() => userStore.userRole || '普通用户')
 
@@ -50,10 +48,6 @@ const userDropdownOptions = [
   },
 ]
 
-function handleToggleTheme() {
-  appStore.toggleTheme()
-}
-
 async function handleUserDropdownSelect(key: string) {
   switch (key) {
     case 'profile':
@@ -83,19 +77,6 @@ async function handleUserDropdownSelect(key: string) {
 <template>
   <header class="admin-header">
     <div class="header-left">
-      <!-- 折叠按钮 -->
-      <!-- <NTooltip placement="bottom">
-        <template #trigger>
-          <NButton quaternary @click="handleToggleSidebar">
-            <template #icon>
-              <div :class="appStore.sidebarCollapsed ? 'i-carbon-text-indent-increase' : 'i-carbon-text-indent-decrease'" />
-            </template>
-          </NButton>
-        </template>
-        {{ appStore.sidebarCollapsed ? '展开菜单' : '收起菜单' }}
-      </NTooltip> -->
-
-      <!-- 面包屑导航 -->
       <div class="breadcrumb-wrapper">
         <slot name="breadcrumb" />
       </div>
@@ -103,37 +84,34 @@ async function handleUserDropdownSelect(key: string) {
 
     <div class="header-right">
       <NSpace :size="8" align="center">
-        <!-- 搜索 -->
         <NTooltip placement="bottom">
           <template #trigger>
-            <NButton quaternary circle>
+            <NButton quaternary circle aria-label="搜索">
               <template #icon>
-                <div class="i-carbon-search" />
+                <div class="i-carbon-search" aria-hidden="true" />
               </template>
             </NButton>
           </template>
           搜索
         </NTooltip>
 
-        <!-- 全屏切换 -->
         <NTooltip placement="bottom">
           <template #trigger>
-            <NButton quaternary circle @click="toggleFullscreen">
+            <NButton quaternary circle :aria-label="isFullscreen ? '退出全屏' : '全屏'" @click="toggleFullscreen">
               <template #icon>
-                <div :class="isFullscreen ? 'i-carbon-minimize' : 'i-carbon-maximize'" />
+                <div :class="isFullscreen ? 'i-carbon-minimize' : 'i-carbon-maximize'" aria-hidden="true" />
               </template>
             </NButton>
           </template>
           {{ isFullscreen ? '退出全屏' : '全屏' }}
         </NTooltip>
 
-        <!-- 消息通知 -->
         <NTooltip placement="bottom">
           <template #trigger>
             <NBadge :value="5" :max="99" dot>
-              <NButton quaternary circle>
+              <NButton quaternary circle aria-label="消息通知">
                 <template #icon>
-                  <div class="i-carbon-notification" />
+                  <div class="i-carbon-notification" aria-hidden="true" />
                 </template>
               </NButton>
             </NBadge>
@@ -141,25 +119,12 @@ async function handleUserDropdownSelect(key: string) {
           消息通知
         </NTooltip>
 
-        <!-- 主题切换 -->
-        <NTooltip placement="bottom">
-          <template #trigger>
-            <NButton quaternary circle @click="handleToggleTheme">
-              <template #icon>
-                <div :class="isDark ? 'i-carbon-moon' : 'i-carbon-light'" />
-              </template>
-            </NButton>
-          </template>
-          {{ isDark ? '浅色模式' : '深色模式' }}
-        </NTooltip>
-
-        <!-- 用户信息 -->
         <NDropdown
           :options="userDropdownOptions"
           @select="handleUserDropdownSelect"
         >
-          <div class="user-info">
-            <div class="user-avatar">
+          <button type="button" class="user-info" aria-label="用户菜单">
+            <div class="user-avatar" aria-hidden="true">
               {{ userName.charAt(0).toUpperCase() }}
             </div>
             <div class="user-details">
@@ -170,7 +135,7 @@ async function handleUserDropdownSelect(key: string) {
                 {{ userRole }}
               </div>
             </div>
-          </div>
+          </button>
         </NDropdown>
       </NSpace>
     </div>
@@ -198,6 +163,7 @@ async function handleUserDropdownSelect(key: string) {
 .breadcrumb-wrapper {
   display: flex;
   align-items: center;
+  min-height: 24px;
 }
 
 .header-right {

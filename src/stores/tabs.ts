@@ -116,6 +116,10 @@ export const useTabsStore = defineStore('tabs', () => {
   }
 
   function syncWithRoute(): void {
+    if (route.path.startsWith('/redirect') || route.name === 'Redirect') {
+      return
+    }
+
     if (route.meta?.title) {
       const tab: TabItem = {
         key: route.path,

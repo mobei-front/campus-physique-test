@@ -136,10 +136,10 @@ function handleBreadcrumbClick(path: string) {
               :clickable="index < breadcrumbs.length - 1"
               @click="index < breadcrumbs.length - 1 && handleBreadcrumbClick(crumb.path)"
             >
-              <div class="breadcrumb-item">
-                <div v-if="crumb.icon" :class="crumb.icon" class="breadcrumb-icon" />
+              <span class="breadcrumb-item">
+                <span v-if="crumb.icon" :class="crumb.icon" class="breadcrumb-icon" aria-hidden="true" />
                 <span>{{ crumb.title }}</span>
-              </div>
+              </span>
             </NBreadcrumbItem>
           </NBreadcrumb>
         </template>
@@ -224,13 +224,15 @@ function handleBreadcrumbClick(path: string) {
 }
 
 .breadcrumb-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  vertical-align: middle;
 }
 
 .breadcrumb-icon {
   font-size: 14px;
+  line-height: 1;
 }
 
 .admin-footer {
@@ -257,7 +259,16 @@ function handleBreadcrumbClick(path: string) {
 /* 路由过渡动画 */
 .fade-transform-enter-active,
 .fade-transform-leave-active {
-  transition: all 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-transform-enter-active,
+  .fade-transform-leave-active {
+    transition: none;
+  }
 }
 
 .fade-transform-enter-from {
@@ -268,5 +279,13 @@ function handleBreadcrumbClick(path: string) {
 .fade-transform-leave-to {
   opacity: 0;
   transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-transform-enter-from,
+  .fade-transform-leave-to {
+    opacity: 1;
+    transform: none;
+  }
 }
 </style>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  darkTheme,
   dateZhCN,
   lightTheme,
   NConfigProvider,
@@ -13,23 +12,12 @@ import {
   zhCN,
 } from 'naive-ui'
 
-import { computed } from 'vue'
 import { NaiveUIHooksProvider } from '@/components/NaiveUIHooksProvider'
-import { useAppStore } from '@/stores'
 import { naiveUIThemeOverrides } from '@/theme/naive-ui-theme'
-
-const appStore = useAppStore()
-
-const naiveTheme = computed(() => appStore.isDark ? darkTheme : lightTheme)
-
-const themeOverrides = computed(() => ({
-  ...naiveUIThemeOverrides,
-  ...appStore.themeOverride,
-}))
 </script>
 
 <template>
-  <NConfigProvider :theme-overrides="themeOverrides" :locale="zhCN" :date-locale="dateZhCN" :theme="naiveTheme">
+  <NConfigProvider :theme-overrides="naiveUIThemeOverrides" :locale="zhCN" :date-locale="dateZhCN" :theme="lightTheme">
     <NLoadingBarProvider>
       <NNotificationProvider>
         <NMessageProvider>

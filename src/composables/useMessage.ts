@@ -1,40 +1,27 @@
-import type { useDialog, useMessage, useNotification } from 'naive-ui'
 import type { ApiError } from '@/api'
-import { ref } from 'vue'
-
-const globalMessage = ref<ReturnType<typeof useMessage> | null>(null)
-const globalNotification = ref<ReturnType<typeof useNotification> | null>(null)
-const globalDialog = ref<ReturnType<typeof useDialog> | null>(null)
-
-export function setupNaiveUIMessage(
-  message: ReturnType<typeof useMessage>,
-  notification: ReturnType<typeof useNotification>,
-  dialog: ReturnType<typeof useDialog>,
-): void {
-  globalMessage.value = message
-  globalNotification.value = notification
-  globalDialog.value = dialog
-}
+import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
 
 export function useAppMessage() {
+  const { message } = useNaiveUIHooks()
+
   function success(content: string, duration = 3000): void {
-    globalMessage.value?.success(content, { duration })
+    message.success(content, { duration })
   }
 
   function error(content: string, duration = 5000): void {
-    globalMessage.value?.error(content, { duration })
+    message.error(content, { duration })
   }
 
   function warning(content: string, duration = 4000): void {
-    globalMessage.value?.warning(content, { duration })
+    message.warning(content, { duration })
   }
 
   function info(content: string, duration = 3000): void {
-    globalMessage.value?.info(content, { duration })
+    message.info(content, { duration })
   }
 
   function loading(content: string, duration = 0): void {
-    globalMessage.value?.loading(content, { duration })
+    message.loading(content, { duration })
   }
 
   return {
@@ -47,6 +34,8 @@ export function useAppMessage() {
 }
 
 export function useAppNotification() {
+  const { notification } = useNaiveUIHooks()
+
   function notify(options: {
     title: string
     content?: string
@@ -54,7 +43,7 @@ export function useAppNotification() {
     duration?: number
   }): void {
     const { title, content, type = 'info', duration = 4500 } = options
-    globalNotification.value?.create({
+    notification.create({
       title,
       content,
       type,
@@ -88,6 +77,8 @@ export function useAppNotification() {
 }
 
 export function useAppDialog() {
+  const { dialog } = useNaiveUIHooks()
+
   function confirm(options: {
     title: string
     content?: string
@@ -105,7 +96,7 @@ export function useAppDialog() {
       onNegativeClick,
     } = options
 
-    globalDialog.value?.info({
+    dialog.info({
       title,
       content,
       positiveText,
@@ -132,7 +123,7 @@ export function useAppDialog() {
       onNegativeClick,
     } = options
 
-    globalDialog.value?.warning({
+    dialog.warning({
       title,
       content,
       positiveText,
@@ -159,7 +150,7 @@ export function useAppDialog() {
       onNegativeClick,
     } = options
 
-    globalDialog.value?.error({
+    dialog.error({
       title,
       content,
       positiveText,

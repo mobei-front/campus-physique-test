@@ -34,10 +34,25 @@ const publicRoutes: RouteRecordRaw[] = [
   },
 ]
 
+const redirectRoute: RouteRecordRaw = {
+  path: '/redirect/:path(.*)',
+  name: 'Redirect',
+  component: {
+    template: '<div></div>',
+    beforeRouteEnter(to, from, next) {
+      next((vm) => {
+        vm.$router.replace(`/${to.params.path as string}`)
+      })
+    },
+  },
+  meta: { title: '重定向', requiresAuth: false },
+}
+
 const routes: RouteRecordRaw[] = [
   ...publicRoutes,
   ...pcLayoutRoutes,
   ...mobileLayout,
+  redirectRoute,
   {
     path: '/404',
     name: 'NotFound',

@@ -1,9 +1,12 @@
 import type { Ref } from 'vue'
 import type { BreadcrumbItem } from '@/types'
+import { createGlobalState } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-const globalBreadcrumbs = ref<BreadcrumbItem[]>([])
+const useGlobalBreadcrumbsState = createGlobalState(() => ({
+  breadcrumbs: ref<BreadcrumbItem[]>([]),
+}))
 
 export interface UseBreadcrumbReturn {
   breadcrumbs: Ref<BreadcrumbItem[]>
@@ -16,23 +19,24 @@ export interface UseBreadcrumbReturn {
 
 export function useBreadcrumb(): UseBreadcrumbReturn {
   const route = useRoute()
+  const state = useGlobalBreadcrumbsState()
 
-  const breadcrumbs = computed(() => globalBreadcrumbs.value)
+  const breadcrumbs = computed(() => state.breadcrumbs.value)
 
   function setBreadcrumbs(items: BreadcrumbItem[]): void {
-    globalBreadcrumbs.value = items
+    state.breadcrumbs.value = items
   }
 
   function pushBreadcrumb(item: BreadcrumbItem): void {
-    globalBreadcrumbs.value.push(item)
+    state.breadcrumbs.value.push(item)
   }
 
   function popBreadcrumb(): BreadcrumbItem | undefined {
-    return globalBreadcrumbs.value.pop()
+    return state.breadcrumbs.value.pop()
   }
 
   function clearBreadcrumbs(): void {
-    globalBreadcrumbs.value = []
+    state.breadcrumbs.value = []
   }
 
   function generateFromRoute(): BreadcrumbItem[] {
@@ -47,7 +51,7 @@ export function useBreadcrumb(): UseBreadcrumbReturn {
       })
     })
 
-    globalBreadcrumbs.value = items
+    state.breadcrumbs.value = items
     return items
   }
 

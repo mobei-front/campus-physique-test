@@ -9,6 +9,8 @@ const tabsStore = useTabsStore()
 
 const activeKey = computed(() => tabsStore.activeKey)
 
+const canClose = computed(() => tabsStore.tabs.length > 1)
+
 function handleTabChange(key: string) {
   const tab = tabsStore.tabs.find(t => t.key === key)
   if (tab) {
@@ -17,12 +19,14 @@ function handleTabChange(key: string) {
 }
 
 function handleClose(key: string) {
+  if (!canClose.value)
+    return
   tabsStore.closeTab(key)
 }
 
-function handleRefresh(key: string) {
-  const tab = tabsStore.tabs.find(t => t.key === key)
-  if (tab && tab.key === tabsStore.activeKey) {
+function handleRefresh() {
+  const tab = tabsStore.tabs.find(t => t.key === tabsStore.activeKey)
+  if (tab) {
     router.replace({ path: `/redirect${tab.path}` })
   }
 }
@@ -57,7 +61,7 @@ function handleCloseAll() {
         <NTabs
           v-model:value="activeKey"
           type="card"
-          closable
+          :closable="canClose"
           tab-style="min-width: 80px;"
           @update:value="handleTabChange"
           @close="handleClose"
@@ -81,31 +85,31 @@ function handleCloseAll() {
     <div class="tabs-actions">
       <NPopover trigger="click" placement="bottom-end">
         <template #trigger>
-          <NButton quaternary size="small">
+          <NButton quaternary size="small" aria-label="标签操作">
             <template #icon>
-              <div class="i-carbon-chevron-down" />
+              <div class="i-carbon-chevron-down" aria-hidden="true" />
             </template>
           </NButton>
         </template>
         <div class="tabs-action-menu">
-          <div class="action-item" @click="handleRefresh(activeKey)">
-            <div class="i-carbon-renew" />
+          <div class="action-item" @click="handleRefresh()">
+            <div class="i-carbon-renew" aria-hidden="true" />
             <span>刷新当前</span>
           </div>
           <div class="action-item" @click="handleCloseOther">
-            <div class="i-carbon-close-filled" />
+            <div class="i-carbon-close-filled" aria-hidden="true" />
             <span>关闭其他</span>
           </div>
           <div class="action-item" @click="handleCloseLeft">
-            <div class="i-carbon-arrow-left" />
+            <div class="i-carbon-arrow-left" aria-hidden="true" />
             <span>关闭左侧</span>
           </div>
           <div class="action-item" @click="handleCloseRight">
-            <div class="i-carbon-arrow-right" />
+            <div class="i-carbon-arrow-right" aria-hidden="true" />
             <span>关闭右侧</span>
           </div>
           <div class="action-item danger" @click="handleCloseAll">
-            <div class="i-carbon-close" />
+            <div class="i-carbon-close" aria-hidden="true" />
             <span>关闭全部</span>
           </div>
         </div>

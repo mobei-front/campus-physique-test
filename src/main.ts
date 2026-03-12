@@ -2,7 +2,7 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from './App.vue'
-import router from './router'
+import router, { setupRouterGuards } from './router'
 
 import 'virtual:uno.css'
 import './styles/main.scss'
@@ -12,6 +12,8 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(router)
+
+setupRouterGuards()
 
 if (import.meta.hot) {
   import.meta.hot.accept()

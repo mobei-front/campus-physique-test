@@ -1,15 +1,10 @@
+import type { ContentWidth, Language, LayoutMode } from '@/types'
 import { useLocalStorage } from '@vueuse/core'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { computed } from 'vue'
 
-export type Language = 'zh-CN' | 'en-US'
-export type ThemeMode = 'light' | 'dark' | 'auto'
-export type LayoutMode = 'side' | 'top' | 'mix'
-export type ContentWidth = 'fluid' | 'fixed'
-
 export interface UserPreferences {
   language: Language
-  theme: ThemeMode
   layout: LayoutMode
   contentWidth: ContentWidth
   sidebarCollapsed: boolean
@@ -27,7 +22,6 @@ export interface UserPreferences {
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   language: 'zh-CN',
-  theme: 'auto',
   layout: 'side',
   contentWidth: 'fluid',
   sidebarCollapsed: false,
@@ -53,13 +47,6 @@ export const usePreferencesStore = defineStore('preferences', () => {
     get: () => preferences.value.language,
     set: (value: Language) => {
       preferences.value.language = value
-    },
-  })
-
-  const theme = computed({
-    get: () => preferences.value.theme,
-    set: (value: ThemeMode) => {
-      preferences.value.theme = value
     },
   })
 
@@ -138,7 +125,6 @@ export const usePreferencesStore = defineStore('preferences', () => {
   return {
     preferences,
     language,
-    theme,
     layout,
     sidebarCollapsed,
     showBreadcrumb,
@@ -153,7 +139,6 @@ export const usePreferencesStore = defineStore('preferences', () => {
   }
 })
 
-// HMR 支持
 if (import.meta.hot) {
   import.meta.hot.accept(acceptHMRUpdate(usePreferencesStore, import.meta.hot))
 }

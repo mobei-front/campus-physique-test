@@ -42,12 +42,12 @@ export function useRequest<T, P extends unknown[] = []>(
   const data = shallowRef<T | undefined>(initialData)
   const loading = ref(false)
   const error = shallowRef<ApiError | null>(null)
-
-  const abortController: AbortController | null = null
+  const abortController = ref<AbortController | null>(null)
 
   async function execute(...args: P): Promise<ApiResponse<T>> {
     loading.value = true
     error.value = null
+    abortController.value = new AbortController()
 
     try {
       const response = await requestFn(...args)
@@ -77,7 +77,7 @@ export function useRequest<T, P extends unknown[] = []>(
   const finalExecute = (debouncedExecute || throttledExecute || execute) as (...args: P) => Promise<ApiResponse<T>>
 
   function abort(): void {
-    abortController?.abort()
+    abortController.value?.abort()
     loading.value = false
   }
 
@@ -85,6 +85,7 @@ export function useRequest<T, P extends unknown[] = []>(
     data.value = initialData
     loading.value = false
     error.value = null
+    abortController.value = null
   }
 
   const isReady = computed(() => !loading.value && data.value !== undefined)

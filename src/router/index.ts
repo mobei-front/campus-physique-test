@@ -1,4 +1,5 @@
 import type { Router } from 'vue-router'
+import { useBreakpoints } from '@vueuse/core'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
 import { useUserStore } from '@/stores/user'
@@ -10,11 +11,11 @@ const router = createRouter({
   routes,
 })
 
-/**
- * 检测是否为移动设备
- */
 function isMobileDevice(): boolean {
-  return window.innerWidth < 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  const breakpoints = useBreakpoints({
+    md: 768,
+  })
+  return breakpoints.smaller('md').value
 }
 
 /**
@@ -89,6 +90,23 @@ function setupAuthGuards(router: Router): void {
           next({ path: '/auth/login', query: { redirect: to.fullPath } })
           return
         }
+
+        // 初始化权限
+        await userStore.initializePermissions()
+      }
+
+      // 权限检查
+      if (to.meta.permission && !isWhiteList) {
+        const { usePermission } = await import('@/composables/usePermission')
+        const permission = usePermission()
+
+        const { resource, action } = to.meta.permission as { resource: string, action: string }
+        const hasPermission = permission.hasPermission(resource, action)
+
+        if (!hasPermission) {
+          next({ path: '/403' })
+          return
+        }
       }
 
       next()
@@ -117,7 +135,5 @@ export function setupRouterGuards(): void {
   setupAuthGuards(router)
   setupUnauthorizedHandler()
 }
-
-setupRouterGuards()
 
 export default router

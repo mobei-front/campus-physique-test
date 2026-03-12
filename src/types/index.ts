@@ -6,6 +6,12 @@ export type Optional<T> = T | undefined
 
 export type Nullish<T> = T | null | undefined
 
+export type LayoutMode = 'side' | 'top' | 'mix'
+
+export type ContentWidth = 'fluid' | 'fixed'
+
+export type Language = 'zh-CN' | 'en-US'
+
 export type DeepPartial<T> = {
   [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P]
 }

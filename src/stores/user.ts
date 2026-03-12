@@ -282,6 +282,28 @@ export const useUserStore = defineStore('user', () => {
     error.value = null
   }
 
+  /**
+   * 初始化用户权限和角色
+   */
+  async function initializePermissions(): Promise<void> {
+    if (!user.value?.id)
+      return
+
+    try {
+      const { usePermission } = await import('@/composables/usePermission')
+      const permission = usePermission()
+
+      await Promise.all([
+        permission.checkSuperAdmin(),
+        permission.fetchUserPermissions(),
+        permission.fetchUserRoles(),
+      ])
+    }
+    catch (error) {
+      console.error('初始化权限失败:', error)
+    }
+  }
+
   // 初始化时尝试恢复状态
   restoreFromStorage()
 
@@ -309,6 +331,7 @@ export const useUserStore = defineStore('user', () => {
     changePassword,
     restoreFromStorage,
     clearError,
+    initializePermissions,
   }
 })
 

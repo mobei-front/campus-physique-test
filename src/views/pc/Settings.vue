@@ -21,12 +21,6 @@ const languageOptions = [
   { label: 'English', value: 'en-US' },
 ]
 
-const themeOptions = [
-  { label: '浅色', value: 'light' },
-  { label: '深色', value: 'dark' },
-  { label: '跟随系统', value: 'auto' },
-]
-
 const layoutOptions = [
   { label: '侧边栏布局', value: 'side' },
   { label: '顶部布局', value: 'top' },
@@ -62,7 +56,6 @@ function handleReset() {
 <template>
   <NCard title="用户偏好设置" :bordered="false">
     <NSpace vertical size="large">
-      <!-- 外观设置 -->
       <div>
         <h3 text-lg font-semibold mb-4>
           外观设置
@@ -74,18 +67,6 @@ function handleReset() {
               :options="languageOptions"
               style="width: 200px"
             />
-          </NFormItem>
-
-          <NFormItem label="主题模式">
-            <NRadioGroup v-model:value="preferencesStore.theme">
-              <NRadioButton
-                v-for="option in themeOptions"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </NRadioButton>
-            </NRadioGroup>
           </NFormItem>
 
           <NFormItem label="布局模式">
@@ -116,7 +97,6 @@ function handleReset() {
 
       <NDivider />
 
-      <!-- 显示设置 -->
       <div>
         <h3 text-lg font-semibold mb-4>
           显示设置
@@ -150,7 +130,6 @@ function handleReset() {
 
       <NDivider />
 
-      <!-- 功能设置 -->
       <div>
         <h3 text-lg font-semibold mb-4>
           功能设置
@@ -184,7 +163,6 @@ function handleReset() {
 
       <NDivider />
 
-      <!-- 辅助功能 -->
       <div>
         <h3 text-lg font-semibold mb-4>
           辅助功能
@@ -206,7 +184,6 @@ function handleReset() {
 
       <NDivider />
 
-      <!-- 导入导出 -->
       <div>
         <h3 text-lg font-semibold mb-4>
           导入导出

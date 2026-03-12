@@ -8,7 +8,6 @@ const props = defineProps<{
 
 const appStore = useAppStore()
 
-const isDark = computed(() => appStore.isDark)
 const collapsed = computed(() => props.collapsed ?? appStore.sidebarCollapsed)
 
 const systemName = '数智体测平台'
@@ -22,7 +21,7 @@ const systemName = '数智体测平台'
     <router-link to="/pc/dashboard" class="logo-link">
       <div class="logo-content">
         <img
-          :src="isDark ? '/logo-white.png' : '/logo.png'"
+          src="/logo.png"
           :alt="systemName"
           class="logo-image"
         >
