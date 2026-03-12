@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import type { DataTableColumns, FormRules } from 'naive-ui'
+import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
 import type { CreateTermRequest, ListTermRequest, TermResp, UpdateTermRequest } from '@/api'
 import {
   NButton,
   NCard,
   NDataTable,
   NDatePicker,
+  NForm,
+  NFormItem,
   NInput,
+  NModal,
   NSpace,
   NTag,
 } from 'naive-ui'
 import { computed, h, reactive, ref, watch } from 'vue'
 import { termApi } from '@/api'
-import FormModal from '@/components/common/FormModal.vue'
+
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
 import { useLoading } from '@/composables/useLoading'
 import { useTable } from '@/composables/useTable'
@@ -43,17 +46,19 @@ const searchForm = reactive<ListTermRequest>({
   endDate: undefined,
 })
 
-// 用于 NDatePicker 的响应式日期值
-const startDateValue = ref<any>(null)
-const endDateValue = ref<any>(null)
+// 用于 NDatePicker 的响应式日期值（日期范围）
+const dateRangeValue = ref<any>(null)
 
-// 监听日期变化，同步到 searchForm
-watch(startDateValue, (newValue) => {
-  searchForm.startDate = newValue || undefined
-})
-
-watch(endDateValue, (newValue) => {
-  searchForm.endDate = newValue || undefined
+// 监听日期范围变化，同步到 searchForm
+watch(dateRangeValue, (newValue) => {
+  if (newValue && newValue.length === 2) {
+    searchForm.startDate = newValue[0] || undefined
+    searchForm.endDate = newValue[1] || undefined
+  }
+  else {
+    searchForm.startDate = undefined
+    searchForm.endDate = undefined
+  }
 })
 
 const {
@@ -70,6 +75,7 @@ const {
 
 const showModal = ref(false)
 const modalType = ref<'create' | 'edit'>('create')
+const formRef = ref<FormInst | null>(null)
 const formLoading = ref(false)
 const formData = reactive<CreateTermRequest & { id?: string }>({
   name: '',
@@ -77,6 +83,9 @@ const formData = reactive<CreateTermRequest & { id?: string }>({
   startDate: '',
   endDate: '',
 })
+
+// 日期范围值，用于模态框中的日期范围选择器
+const dateRange = ref<any>(null)
 
 const formRules: FormRules = {
   name: [
@@ -168,8 +177,7 @@ function handleReset() {
   searchForm.name = ''
   searchForm.code = ''
   searchForm.status = undefined
-  startDateValue.value = null
-  endDateValue.value = null
+  dateRangeValue.value = null
   handleSearch()
 }
 
@@ -184,13 +192,24 @@ function handleEdit(row: TermResp) {
     startDate: row.startDate,
     endDate: row.endDate,
   })
+  // 将开始日期和结束日期转换为日期范围值
+  dateRange.value = [row.startDate, row.endDate]
   showModal.value = true
 }
 
 async function handleSubmit() {
+  // 从日期范围中更新开始日期和结束日期
+  if (dateRange.value && dateRange.value.length === 2) {
+    formData.startDate = dateRange.value[0]
+    formData.endDate = dateRange.value[1]
+  }
+
   formLoading.value = true
 
   try {
+    // 验证表单
+    await formRef.value?.validate()
+
     if (formData.id) {
       const response = await termApi.update(formData.id, formData as UpdateTermRequest)
       if (response.code === 0) {
@@ -281,19 +300,11 @@ async function getCurrentTerm() {
             @keyup.enter="handleSearch"
           />
         </NFormItem>
-        <NFormItem label="开始日期">
+        <NFormItem label="日期范围">
           <NDatePicker
-            v-model:value="startDateValue"
-            type="date"
-            placeholder="请选择开始日期"
-            clearable
-          />
-        </NFormItem>
-        <NFormItem label="结束日期">
-          <NDatePicker
-            v-model:value="endDateValue"
-            type="date"
-            placeholder="请选择结束日期"
+            v-model:value="dateRangeValue"
+            type="daterange"
+            placeholder="请选择日期范围"
             clearable
           />
         </NFormItem>
@@ -321,40 +332,49 @@ async function getCurrentTerm() {
       />
     </NSpace>
 
-    <FormModal
+    <NModal
       v-model:show="showModal"
       :title="modalTitle"
-      :loading="formLoading"
-      :form-model="formData"
-      :form-rules="formRules"
-      :fields="[
-        {
-          name: 'name',
-          label: '学期名称',
-          type: 'input',
-          placeholder: '请输入学期名称',
-        },
-        {
-          name: 'code',
-          label: '学期编码',
-          type: 'input',
-          placeholder: '请输入学期编码',
-        },
-        {
-          name: 'startDate',
-          label: '开始日期',
-          type: 'date',
-          placeholder: '请选择开始日期',
-        },
-        {
-          name: 'endDate',
-          label: '结束日期',
-          type: 'date',
-          placeholder: '请选择结束日期',
-        },
-      ]"
-      @submit="handleSubmit"
-      @cancel="showModal = false"
-    />
+      preset="card"
+      style="width: 500px"
+    >
+      <NForm
+        ref="formRef"
+        :model="formData"
+        :rules="formRules"
+        label-placement="left"
+        label-width="100"
+      >
+        <NFormItem label="学期名称" path="name">
+          <NInput
+            v-model:value="formData.name"
+            placeholder="请输入学期名称"
+          />
+        </NFormItem>
+        <NFormItem label="学期编码" path="code">
+          <NInput
+            v-model:value="formData.code"
+            placeholder="请输入学期编码"
+          />
+        </NFormItem>
+        <NFormItem label="日期范围">
+          <NDatePicker
+            v-model:value="dateRange"
+            type="daterange"
+            placeholder="请选择日期范围"
+          />
+        </NFormItem>
+      </NForm>
+      <template #footer>
+        <NSpace justify="end">
+          <NButton @click="showModal = false">
+            取消
+          </NButton>
+          <NButton type="primary" :loading="formLoading" @click="handleSubmit">
+            确定
+          </NButton>
+        </NSpace>
+      </template>
+    </NModal>
   </NCard>
 </template>
