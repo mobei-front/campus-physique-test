@@ -17,7 +17,7 @@ import {
   NSwitch,
   NText,
 } from 'naive-ui'
-import { h, ref, toValue, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 // 表单字段类型定义
 export interface FormField {
@@ -88,116 +88,7 @@ defineExpose({
   formRef,
 })
 
-// 渲染字段组件
-const RenderField = {
-  props: {
-    field: {
-      type: Object as () => FormField,
-      required: true,
-    },
-    modelValue: {
-      type: [String, Number, Boolean, Object, Array],
-      default: undefined,
-    },
-  },
-  emits: ['update:modelValue'],
-  setup(props: any, { emit }: any) {
-    return () => {
-      switch (props.field.type) {
-        case 'input':
-          return h(NInput, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: string) => {
-              emit('update:modelValue', value)
-            },
-            'placeholder': props.field.placeholder,
-            'disabled': props.field.disabled,
-          })
-        case 'textarea':
-          return h(NInput, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: string) => {
-              emit('update:modelValue', value)
-            },
-            'type': 'textarea',
-            'placeholder': props.field.placeholder,
-            'disabled': props.field.disabled,
-            'rows': props.field.rows || 3,
-          })
-        case 'number':
-          return h(NInputNumber, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: number) => {
-              emit('update:modelValue', value)
-            },
-            'min': props.field.min,
-            'max': props.field.max,
-            'step': props.field.step,
-            'disabled': props.field.disabled,
-          })
-        case 'select':
-          return h(NSelect, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: any) => {
-              emit('update:modelValue', value)
-            },
-            'options': props.field.options,
-            'placeholder': props.field.placeholder,
-            'disabled': props.field.disabled,
-          })
-        case 'date':
-          return h(NDatePicker, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: string) => {
-              emit('update:modelValue', value)
-            },
-            'type': 'date',
-            'placeholder': props.field.placeholder,
-            'disabled': props.field.disabled,
-          })
-        case 'checkbox':
-          return h(NCheckbox, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: boolean) => {
-              emit('update:modelValue', value)
-            },
-            'disabled': props.field.disabled,
-          })
-        case 'radio':
-          return h(NRadioGroup, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: any) => {
-              emit('update:modelValue', value)
-            },
-            'disabled': props.field.disabled || false,
-          }, () => {
-            return props.field.options?.map((option: { label: string, value: any }) => h(NRadio, {
-              value: option.value,
-            }, () => option.label))
-          })
-        case 'switch':
-          return h(NSwitch, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: boolean) => {
-              emit('update:modelValue', value)
-            },
-            'disabled': props.field.disabled,
-          })
-        case 'text':
-          return h(NText, null, () => props.modelValue || '')
-        default:
-          return h(NInput, {
-            'modelValue': props.modelValue,
-            'onUpdate:modelValue': (value: string) => {
-              emit('update:modelValue', value)
-            },
-            'placeholder': props.field.placeholder,
-            'disabled': props.field.disabled,
-          })
-      }
-    }
-  },
-}
+
 </script>
 
 <template>
@@ -221,11 +112,83 @@ const RenderField = {
           :label="field.label"
           :path="field.name"
         >
-          <RenderField
-            :field="field"
-            :model-value="formModel[field.name]"
-            @update:model-value="(value: any) => formModel[field.name] = value"
-          />
+          <template v-if="field.type === 'input'">
+            <NInput
+              v-model:value="formModel[field.name]"
+              :placeholder="field.placeholder"
+              :disabled="field.disabled"
+            />
+          </template>
+          <template v-else-if="field.type === 'textarea'">
+            <NInput
+              v-model:value="formModel[field.name]"
+              type="textarea"
+              :placeholder="field.placeholder"
+              :disabled="field.disabled"
+              :rows="field.rows || 3"
+            />
+          </template>
+          <template v-else-if="field.type === 'number'">
+            <NInputNumber
+              v-model:value="formModel[field.name]"
+              :min="field.min"
+              :max="field.max"
+              :step="field.step"
+              :disabled="field.disabled"
+            />
+          </template>
+          <template v-else-if="field.type === 'select'">
+            <NSelect
+              v-model:value="formModel[field.name]"
+              :options="field.options"
+              :placeholder="field.placeholder"
+              :disabled="field.disabled"
+            />
+          </template>
+          <template v-else-if="field.type === 'date'">
+            <NDatePicker
+              v-model:value="formModel[field.name]"
+              type="date"
+              :placeholder="field.placeholder"
+              :disabled="field.disabled"
+            />
+          </template>
+          <template v-else-if="field.type === 'checkbox'">
+            <NCheckbox
+              v-model:value="formModel[field.name]"
+              :disabled="field.disabled"
+            />
+          </template>
+          <template v-else-if="field.type === 'radio'">
+            <NRadioGroup
+              v-model:value="formModel[field.name]"
+              :disabled="field.disabled || false"
+            >
+              <NRadio
+                v-for="option in field.options"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </NRadio>
+            </NRadioGroup>
+          </template>
+          <template v-else-if="field.type === 'switch'">
+            <NSwitch
+              v-model:value="formModel[field.name]"
+              :disabled="field.disabled"
+            />
+          </template>
+          <template v-else-if="field.type === 'text'">
+            <NText>{{ formModel[field.name] || '' }}</NText>
+          </template>
+          <template v-else>
+            <NInput
+              v-model:value="formModel[field.name]"
+              :placeholder="field.placeholder"
+              :disabled="field.disabled"
+            />
+          </template>
         </NFormItem>
       </NForm>
     </NSpin>
