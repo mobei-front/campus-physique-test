@@ -26,28 +26,6 @@ const departmentTree = ref<DepartmentTreeResp[]>([])
 const loading = ref(false)
 const selectedNode = ref<DepartmentTreeResp | null>(null)
 
-const showModal = ref(false)
-const modalType = ref<'create' | 'edit'>('create')
-const formRef = ref<FormInst | null>(null)
-const formData = reactive<CreateDepartmentRequest & { id?: string }>({
-  name: '',
-  code: '',
-  parentId: undefined,
-  sort: 0,
-  description: '',
-  leaderId: undefined,
-  leaderName: '',
-})
-
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入部门名称', trigger: 'blur' },
-  ],
-  code: [
-    { required: true, message: '请输入部门编码', trigger: 'blur' },
-  ],
-}
-
 const treeOptions = computed<TreeOption[]>(() => {
   return convertToTreeOptions(departmentTree.value)
 })
@@ -103,10 +81,6 @@ const columns: DataTableColumns<DepartmentTreeResp> = [
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          onClick: () => handleEdit(row),
-        }, () => '编辑'),
-        h(NButton, {
-          size: 'small',
           type: 'error',
           onClick: () => handleDelete(row.id),
         }, () => '删除'),
@@ -156,48 +130,9 @@ function findNodeById(nodes: DepartmentTreeResp[], id: string): DepartmentTreeRe
 
 
 
-function handleEdit(row: DepartmentTreeResp) {
-  modalType.value = 'edit'
-  Object.assign(formData, {
-    id: row.id,
-    name: row.name,
-    code: row.code,
-    parentId: row.parentId ?? undefined,
-    sort: row.sort,
-    description: row.description,
-    leaderId: row.leaderId ?? undefined,
-    leaderName: row.leaderName,
-  })
-  showModal.value = true
-}
 
-async function handleSubmit() {
-  try {
-    await formRef.value?.validate()
-  }
-  catch {
-    return
-  }
 
-  await wrap(async () => {
-    try {
-      if (formData.id) {
-        const response = await departmentApi.update(formData.id, formData)
-        if (response.code === 0) {
-          message.success('更新成功')
-          showModal.value = false
-          loadTree()
-        }
-        else {
-          message.error(response.message)
-        }
-      }
-    }
-    catch (err) {
-      message.error(err instanceof Error ? err.message : '操作失败')
-    }
-  })
-}
+
 
 function handleDelete(id: string) {
   dialog.warning({
@@ -257,54 +192,7 @@ loadTree()
       </div>
     </div>
 
-    <NModal
-      v-model:show="showModal"
-      title="编辑部门"
-      preset="card"
-      style="width: 500px"
-    >
-      <NForm
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-placement="left"
-        label-width="80"
-      >
-        <NFormItem label="部门名称" path="name">
-          <NInput v-model:value="formData.name" placeholder="请输入部门名称" />
-        </NFormItem>
-        <NFormItem label="部门编码" path="code">
-          <NInput
-            v-model:value="formData.code"
-            placeholder="请输入部门编码"
-            :disabled="modalType === 'edit'"
-          />
-        </NFormItem>
-        <NFormItem label="排序" path="sort">
-          <NInputNumber v-model:value="formData.sort" :min="0" />
-        </NFormItem>
-        <NFormItem label="负责人" path="leaderName">
-          <NInput v-model:value="formData.leaderName" placeholder="请输入负责人姓名" />
-        </NFormItem>
-        <NFormItem label="描述" path="description">
-          <NInput
-            v-model:value="formData.description"
-            type="textarea"
-            placeholder="请输入部门描述"
-          />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton @click="showModal = false">
-            取消
-          </NButton>
-          <NButton type="primary" @click="handleSubmit">
-            确定
-          </NButton>
-        </NSpace>
-      </template>
-    </NModal>
+
   </NCard>
 </template>
 

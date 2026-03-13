@@ -73,37 +73,6 @@ const {
   requestFn: params => termApi.list(params),
 })
 
-const showModal = ref(false)
-const modalType = ref<'create' | 'edit'>('create')
-const formRef = ref<FormInst | null>(null)
-const formLoading = ref(false)
-const formData = reactive<CreateTermRequest & { id?: string }>({
-  name: '',
-  code: '',
-  startDate: '',
-  endDate: '',
-})
-
-// 日期范围值，用于模态框中的日期范围选择器
-const dateRange = ref<any>(null)
-
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入学期名称', trigger: 'blur' },
-    { min: 1, max: 50, message: '学期名称长度为1-50个字符', trigger: 'blur' },
-  ],
-  code: [
-    { required: true, message: '请输入学期编码', trigger: 'blur' },
-    { min: 1, max: 20, message: '学期编码长度为1-20个字符', trigger: 'blur' },
-  ],
-  startDate: [
-    { required: true, message: '请选择开始日期', trigger: 'change' },
-  ],
-  endDate: [
-    { required: true, message: '请选择结束日期', trigger: 'change' },
-  ],
-}
-
 const columns: DataTableColumns<TermResp> = [
   {
     title: '学期名称',
@@ -155,10 +124,6 @@ const columns: DataTableColumns<TermResp> = [
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          onClick: () => handleEdit(row),
-        }, () => '编辑'),
-        h(NButton, {
-          size: 'small',
           type: 'error',
           onClick: () => handleDelete(row.id),
         }, () => '删除'),
@@ -166,8 +131,6 @@ const columns: DataTableColumns<TermResp> = [
     },
   },
 ]
-
-const modalTitle = computed(() => '编辑学期')
 
 function handleSearch() {
   search(searchForm)
@@ -183,52 +146,9 @@ function handleReset() {
 
 
 
-function handleEdit(row: TermResp) {
-  modalType.value = 'edit'
-  Object.assign(formData, {
-    id: row.id,
-    name: row.name,
-    code: row.code,
-    startDate: row.startDate,
-    endDate: row.endDate,
-  })
-  // 将开始日期和结束日期转换为日期范围值
-  dateRange.value = [row.startDate, row.endDate]
-  showModal.value = true
-}
 
-async function handleSubmit() {
-  // 从日期范围中更新开始日期和结束日期
-  if (dateRange.value && dateRange.value.length === 2) {
-    formData.startDate = dateRange.value[0]
-    formData.endDate = dateRange.value[1]
-  }
 
-  formLoading.value = true
 
-  try {
-    // 验证表单
-    await formRef.value?.validate()
-
-    if (formData.id) {
-      const response = await termApi.update(formData.id, formData as UpdateTermRequest)
-      if (response.code === 0) {
-        message.success('更新成功')
-        showModal.value = false
-        refresh()
-      }
-      else {
-        message.error(response.message)
-      }
-    }
-  }
-  catch (err) {
-    message.error(err instanceof Error ? err.message : '操作失败')
-  }
-  finally {
-    formLoading.value = false
-  }
-}
 
 function handleDelete(id: string) {
   dialog.warning({
@@ -332,49 +252,6 @@ async function getCurrentTerm() {
       />
     </NSpace>
 
-    <NModal
-      v-model:show="showModal"
-      :title="modalTitle"
-      preset="card"
-      style="width: 500px"
-    >
-      <NForm
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-placement="left"
-        label-width="100"
-      >
-        <NFormItem label="学期名称" path="name">
-          <NInput
-            v-model:value="formData.name"
-            placeholder="请输入学期名称"
-          />
-        </NFormItem>
-        <NFormItem label="学期编码" path="code">
-          <NInput
-            v-model:value="formData.code"
-            placeholder="请输入学期编码"
-          />
-        </NFormItem>
-        <NFormItem label="日期范围">
-          <NDatePicker
-            v-model:value="dateRange"
-            type="daterange"
-            placeholder="请选择日期范围"
-          />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton @click="showModal = false">
-            取消
-          </NButton>
-          <NButton type="primary" :loading="formLoading" @click="handleSubmit">
-            确定
-          </NButton>
-        </NSpace>
-      </template>
-    </NModal>
+
   </NCard>
 </template>

@@ -12,7 +12,7 @@ import {
 } from 'naive-ui'
 import { computed, h, reactive, ref } from 'vue'
 import { classApi, departmentApi } from '@/api'
-import FormModal from '@/components/common/FormModal.vue'
+
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
 import { useLoading } from '@/composables/useLoading'
 import { useTable } from '@/composables/useTable'
@@ -48,31 +48,7 @@ const {
   requestFn: params => classApi.list(params),
 })
 
-const showModal = ref(false)
-const modalType = ref<'create' | 'edit'>('create')
-const formLoading = ref(false)
-const formData = reactive<CreateClassRequest & { id?: string }>({
-  name: '',
-  code: '',
-  departmentId: '',
-  headTeacherId: '',
-})
-
 const departments = ref<Array<{ id: string, name: string }>>([])
-
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入班级名称', trigger: 'blur' },
-    { min: 1, max: 50, message: '班级名称长度为1-50个字符', trigger: 'blur' },
-  ],
-  code: [
-    { required: true, message: '请输入班级编码', trigger: 'blur' },
-    { min: 1, max: 20, message: '班级编码长度为1-20个字符', trigger: 'blur' },
-  ],
-  departmentId: [
-    { required: true, message: '请选择部门', trigger: 'change' },
-  ],
-}
 
 const columns: DataTableColumns<ClassResp> = [
   {
@@ -128,10 +104,6 @@ const columns: DataTableColumns<ClassResp> = [
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          onClick: () => handleEdit(row),
-        }, () => '编辑'),
-        h(NButton, {
-          size: 'small',
           type: 'error',
           onClick: () => handleDelete(row.id),
         }, () => '删除'),
@@ -139,8 +111,6 @@ const columns: DataTableColumns<ClassResp> = [
     },
   },
 ]
-
-const modalTitle = computed(() => '编辑班级')
 
 const departmentOptions = computed(() => {
   return departments.value.map(dept => ({
@@ -176,45 +146,6 @@ function handleReset() {
   handleSearch()
 }
 
-
-
-function handleEdit(row: ClassResp) {
-  fetchDepartments()
-  modalType.value = 'edit'
-  Object.assign(formData, {
-    id: row.id,
-    name: row.name,
-    code: row.code,
-    departmentId: row.departmentId,
-    headTeacherId: row.headTeacherId || '',
-  })
-  showModal.value = true
-}
-
-async function handleSubmit() {
-  formLoading.value = true
-
-  try {
-    if (formData.id) {
-      const response = await classApi.update(formData.id, formData as UpdateClassRequest)
-      if (response.code === 0) {
-        message.success('更新成功')
-        showModal.value = false
-        refresh()
-      }
-      else {
-        message.error(response.message)
-      }
-    }
-  }
-  catch (err) {
-    message.error(err instanceof Error ? err.message : '操作失败')
-  }
-  finally {
-    formLoading.value = false
-  }
-}
-
 function handleDelete(id: string) {
   dialog.warning({
     title: '确认删除',
@@ -244,8 +175,6 @@ function handleDelete(id: string) {
 
 <template>
   <NCard title="班级管理" :bordered="false">
-
-
     <NSpace vertical size="large">
       <NForm :model="searchForm" layout="inline">
         <NFormItem label="班级名称">
@@ -283,7 +212,6 @@ function handleDelete(id: string) {
           </NSpace>
         </NFormItem>
       </NForm>
-
       <NDataTable
         :columns="columns"
         :data="classes"
@@ -295,42 +223,5 @@ function handleDelete(id: string) {
         @update:page-size="handlePageSizeChange"
       />
     </NSpace>
-
-    <FormModal
-      v-model:show="showModal"
-      :title="modalTitle"
-      :loading="formLoading"
-      :form-model="formData"
-      :form-rules="formRules"
-      :fields="[
-        {
-          name: 'name',
-          label: '班级名称',
-          type: 'input',
-          placeholder: '请输入班级名称',
-        },
-        {
-          name: 'code',
-          label: '班级编码',
-          type: 'input',
-          placeholder: '请输入班级编码',
-        },
-        {
-          name: 'departmentId',
-          label: '所属部门',
-          type: 'select',
-          placeholder: '请选择部门',
-          options: departmentOptions,
-        },
-        {
-          name: 'headTeacherId',
-          label: '班主任',
-          type: 'input',
-          placeholder: '请输入班主任ID',
-        },
-      ]"
-      @submit="handleSubmit"
-      @cancel="showModal = false"
-    />
   </NCard>
 </template>
