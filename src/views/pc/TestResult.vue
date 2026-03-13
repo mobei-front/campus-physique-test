@@ -73,7 +73,7 @@ const formData = reactive<CreateTestResultRequest & { id?: string }>({
   termId: '',
   testItemId: '',
   score: 0,
-  testDate: '',
+  testDate: null,
   testerId: '',
 })
 
@@ -297,8 +297,8 @@ function handleReset() {
   handleSearch()
 }
 
-function handleCreate() {
-  fetchOptions()
+async function handleCreate() {
+  await fetchOptions()
   modalType.value = 'create'
   Object.assign(formData, {
     id: undefined,
@@ -308,14 +308,14 @@ function handleCreate() {
     termId: '',
     testItemId: '',
     score: 0,
-    testDate: '',
+    testDate: null,
     testerId: '',
   })
   showModal.value = true
 }
 
-function handleEdit(row: TestResultResp) {
-  fetchOptions()
+async function handleEdit(row: TestResultResp) {
+  await fetchOptions()
   modalType.value = 'edit'
   Object.assign(formData, {
     id: row.id,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
-import type { CreateTermRequest, ListTermRequest, TermResp, UpdateTermRequest } from '@/api'
+import type { DataTableColumns } from 'naive-ui'
+import type { ListTermRequest, TermResp } from '@/api'
 import {
   NButton,
   NCard,
@@ -9,11 +9,10 @@ import {
   NForm,
   NFormItem,
   NInput,
-  NModal,
   NSpace,
   NTag,
 } from 'naive-ui'
-import { computed, h, reactive, ref, watch } from 'vue'
+import { h, reactive, ref, watch } from 'vue'
 import { termApi } from '@/api'
 
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
@@ -144,12 +143,6 @@ function handleReset() {
   handleSearch()
 }
 
-
-
-
-
-
-
 function handleDelete(id: string) {
   dialog.warning({
     title: '确认删除',
@@ -251,7 +244,5 @@ async function getCurrentTerm() {
         @update:page-size="handlePageSizeChange"
       />
     </NSpace>
-
-
   </NCard>
 </template>

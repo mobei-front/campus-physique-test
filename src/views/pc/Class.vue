@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { DataTableColumns, FormRules } from 'naive-ui'
-import type { ClassResp, CreateClassRequest, ListClassRequest, UpdateClassRequest } from '@/api'
+import type { DataTableColumns } from 'naive-ui'
+import type { ClassResp, ListClassRequest } from '@/api'
 import {
   NButton,
   NCard,
@@ -8,7 +8,6 @@ import {
   NInput,
   NSelect,
   NSpace,
-  NTag,
 } from 'naive-ui'
 import { computed, h, reactive, ref } from 'vue'
 import { classApi, departmentApi } from '@/api'

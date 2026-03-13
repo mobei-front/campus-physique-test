@@ -1,20 +1,15 @@
 <script setup lang="ts">
-import type { DataTableColumns, FormInst, FormRules, TreeOption } from 'naive-ui'
-import type { CreateDepartmentRequest, DepartmentTreeResp } from '@/api'
+import type { DataTableColumns, TreeOption } from 'naive-ui'
+import type { DepartmentTreeResp } from '@/api'
 import {
   NButton,
   NCard,
   NDataTable,
-  NForm,
-  NFormItem,
-  NInput,
-  NInputNumber,
-  NModal,
   NSpace,
   NTag,
   NTree,
 } from 'naive-ui'
-import { computed, h, reactive, ref } from 'vue'
+import { computed, h, ref } from 'vue'
 import { departmentApi } from '@/api'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
 import { useLoading } from '@/composables/useLoading'
@@ -128,12 +123,6 @@ function findNodeById(nodes: DepartmentTreeResp[], id: string): DepartmentTreeRe
   return null
 }
 
-
-
-
-
-
-
 function handleDelete(id: string) {
   dialog.warning({
     title: '确认删除',
@@ -165,8 +154,6 @@ loadTree()
 
 <template>
   <NCard title="部门管理" :bordered="false">
-
-
     <div class="department-layout">
       <div class="department-tree">
         <NTree
@@ -191,8 +178,6 @@ loadTree()
         </div>
       </div>
     </div>
-
-
   </NCard>
 </template>
 
