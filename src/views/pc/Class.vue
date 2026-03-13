@@ -67,27 +67,14 @@ const columns: DataTableColumns<ClassResp> = [
     ellipsis: { tooltip: true },
   },
   {
-    title: '班主任',
-    key: 'headTeacherName',
+    title: '体育教师',
+    key: 'teacherName',
     ellipsis: { tooltip: true },
   },
   {
     title: '学生人数',
     key: 'studentCount',
     width: 100,
-  },
-  {
-    title: '状态',
-    key: 'status',
-    width: 100,
-    render: (row) => {
-      const statusMap: Record<number, { type: 'success' | 'error', label: string }> = {
-        1: { type: 'success', label: '启用' },
-        0: { type: 'error', label: '禁用' },
-      }
-      const status = statusMap[row.status] || { type: 'error', label: '未知' }
-      return h(NTag, { type: status.type, size: 'small' }, () => status.label)
-    },
   },
   {
     title: '创建时间',
