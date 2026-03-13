@@ -68,7 +68,7 @@ export const testItemApi = {
   /**
    * 获取测试项目下拉列表
    */
-  getOptions: (): Promise<ApiResponse<Array<{ id: string, name: string }>>> => {
-    return http.get<Array<{ id: string, name: string }>>(`${BASE_PATH}/active`)
+  getOptions: (): Promise<ApiResponse<Array<{ value: string, label: string }>>> => {
+    return http.get<Array<{ value: string, label: string }>>(`${BASE_PATH}/options`)
   },
 }

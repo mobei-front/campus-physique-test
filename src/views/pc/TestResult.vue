@@ -16,7 +16,7 @@ import {
   NSpace,
   NStatistic,
 } from 'naive-ui'
-import { computed, h, reactive, ref, watch } from 'vue'
+import { computed, h, onMounted, reactive, ref, watch } from 'vue'
 import { classApi, termApi, testItemApi, testResultApi } from '@/api'
 import FormModal from '@/components/common/FormModal.vue'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
@@ -101,9 +101,9 @@ const statisticsData = ref<{
   totalCount: 0,
 })
 
-const classes = ref<Array<{ id: string, name: string }>>([])
+const classes = ref<Array<{ value: string, label: string }>>([])
 const terms = ref<Array<{ value: string, label: string }>>([])
-const testItems = ref<Array<{ id: string, name: string }>>([])
+const testItems = ref<Array<{ value: string, label: string }>>([])
 
 const formRules: FormRules = {
   studentId: [
@@ -211,8 +211,8 @@ const modalTitle = computed(() => modalType.value === 'create' ? '新建测试�
 
 const classOptions = computed(() => {
   return classes.value.map(cls => ({
-    label: cls.name,
-    value: cls.id,
+    label: cls.label,
+    value: cls.value,
   }))
 })
 
@@ -225,8 +225,8 @@ const termOptions = computed(() => {
 
 const testItemOptions = computed(() => {
   return testItems.value.map(item => ({
-    label: item.name,
-    value: item.id,
+    label: item.label,
+    value: item.value,
   }))
 })
 
@@ -507,6 +507,10 @@ async function handleStatistics() {
     }
   })
 }
+
+onMounted(async () => {
+  await fetchOptions()
+})
 </script>
 
 <template>
@@ -607,8 +611,7 @@ async function handleStatistics() {
       :fields="formFields"
       @submit="handleSubmit"
       @cancel="showModal = false"
-    >
-    </FormModal>
+    />
 
     <NModal
       v-model:show="showStatisticsModal"
