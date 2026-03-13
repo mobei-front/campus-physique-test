@@ -66,7 +66,8 @@ const showModal = ref(false)
 const showStatisticsModal = ref(false)
 const modalType = ref<'create' | 'edit'>('create')
 const formLoading = ref(false)
-const formData = reactive<CreateTestResultRequest & { id?: string }>({
+const formData = reactive<any>({
+  id: undefined,
   studentId: '',
   studentName: '',
   classId: '',
@@ -101,7 +102,7 @@ const statisticsData = ref<{
 })
 
 const classes = ref<Array<{ id: string, name: string }>>([])
-const terms = ref<Array<{ id: string, name: string }>>([])
+const terms = ref<Array<{ value: string, label: string }>>([])
 const testItems = ref<Array<{ id: string, name: string }>>([])
 
 const formRules: FormRules = {
@@ -217,8 +218,8 @@ const classOptions = computed(() => {
 
 const termOptions = computed(() => {
   return terms.value.map(term => ({
-    label: term.name,
-    value: term.id,
+    label: term.label,
+    value: term.value,
   }))
 })
 
@@ -228,6 +229,71 @@ const testItemOptions = computed(() => {
     value: item.id,
   }))
 })
+
+const formFields = computed<Array<{
+  name: string
+  label: string
+  type: 'input' | 'textarea' | 'number' | 'select' | 'date' | 'checkbox' | 'radio' | 'switch' | 'text'
+  placeholder?: string
+  options?: Array<{ label: string, value: any }>
+  min?: number
+  max?: number
+  step?: number
+  disabled?: boolean
+  default?: any
+}>>(() => [
+  {
+    name: 'studentId',
+    label: '学生ID',
+    type: 'input',
+    placeholder: '请输入学生ID',
+  },
+  {
+    name: 'studentName',
+    label: '学生姓名',
+    type: 'input',
+    placeholder: '请输入学生姓名',
+  },
+  {
+    name: 'classId',
+    label: '班级',
+    type: 'select',
+    placeholder: '请选择班级',
+    options: classOptions.value,
+  },
+  {
+    name: 'termId',
+    label: '学期',
+    type: 'select',
+    placeholder: '请选择学期',
+    options: termOptions.value,
+  },
+  {
+    name: 'testItemId',
+    label: '测试项目',
+    type: 'select',
+    placeholder: '请选择测试项目',
+    options: testItemOptions.value,
+  },
+  {
+    name: 'score',
+    label: '分数',
+    type: 'number',
+    min: 0,
+  },
+  {
+    name: 'testDate',
+    label: '测试日期',
+    type: 'date',
+    placeholder: '请选择测试日期',
+  },
+  {
+    name: 'testerId',
+    label: '测试员',
+    type: 'input',
+    placeholder: '请输入测试员ID',
+  },
+])
 
 async function fetchOptions() {
   await Promise.all([
@@ -532,69 +598,17 @@ async function handleStatistics() {
         @update:page-size="handlePageSizeChange"
       />
     </NSpace>
-
     <FormModal
       v-model:show="showModal"
       :title="modalTitle"
       :loading="formLoading"
       :form-model="formData"
       :form-rules="formRules"
-      :fields="[
-        {
-          name: 'studentId',
-          label: '学生ID',
-          type: 'input',
-          placeholder: '请输入学生ID',
-        },
-        {
-          name: 'studentName',
-          label: '学生姓名',
-          type: 'input',
-          placeholder: '请输入学生姓名',
-        },
-        {
-          name: 'classId',
-          label: '班级',
-          type: 'select',
-          placeholder: '请选择班级',
-          options: classOptions,
-        },
-        {
-          name: 'termId',
-          label: '学期',
-          type: 'select',
-          placeholder: '请选择学期',
-          options: termOptions,
-        },
-        {
-          name: 'testItemId',
-          label: '测试项目',
-          type: 'select',
-          placeholder: '请选择测试项目',
-          options: testItemOptions,
-        },
-        {
-          name: 'score',
-          label: '分数',
-          type: 'number',
-          min: 0,
-        },
-        {
-          name: 'testDate',
-          label: '测试日期',
-          type: 'date',
-          placeholder: '请选择测试日期',
-        },
-        {
-          name: 'testerId',
-          label: '测试员',
-          type: 'input',
-          placeholder: '请输入测试员ID',
-        },
-      ]"
+      :fields="formFields"
       @submit="handleSubmit"
       @cancel="showModal = false"
-    />
+    >
+    </FormModal>
 
     <NModal
       v-model:show="showStatisticsModal"
