@@ -17,6 +17,7 @@ import {
   NStatistic,
 } from 'naive-ui'
 import { computed, h, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { classApi, termApi, testItemApi, testResultApi } from '@/api'
 import FormModal from '@/components/common/FormModal.vue'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
@@ -25,6 +26,7 @@ import { useTable } from '@/composables/useTable'
 
 const { message, dialog } = useNaiveUIHooks()
 const { wrap } = useLoading()
+const route = useRoute()
 
 const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
@@ -559,6 +561,14 @@ async function handleStatistics() {
 
 onMounted(async () => {
   await fetchOptions()
+
+  // 检查是否有班级ID参数
+  const classId = route.query.classId as string
+  if (classId) {
+    searchForm.classId = classId
+    // 自动执行搜索
+    handleSearch()
+  }
 })
 </script>
 

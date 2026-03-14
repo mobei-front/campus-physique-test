@@ -10,6 +10,7 @@ import {
   NSpace,
 } from 'naive-ui'
 import { computed, h, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { classApi, departmentApi } from '@/api'
 
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
@@ -18,6 +19,7 @@ import { useTable } from '@/composables/useTable'
 
 const { message, dialog } = useNaiveUIHooks()
 const { wrap } = useLoading()
+const router = useRouter()
 
 const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
@@ -90,9 +92,9 @@ const columns: DataTableColumns<ClassResp> = [
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          type: 'error',
-          onClick: () => handleDelete(row.id),
-        }, () => '删除'),
+          type: 'primary',
+          onClick: () => handleEnter(row.id),
+        }, () => '进入'),
       ])
     },
   },
@@ -132,29 +134,11 @@ function handleReset() {
   handleSearch()
 }
 
-function handleDelete(id: string) {
-  dialog.warning({
-    title: '确认删除',
-    content: '确定要删除该班级吗？此操作不可恢复。',
-    positiveText: '确认删除',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      await wrap(async () => {
-        try {
-          const response = await classApi.delete(id)
-          if (response.code === 0) {
-            message.success('删除成功')
-            refresh()
-          }
-          else {
-            message.error(response.message)
-          }
-        }
-        catch (err) {
-          message.error(err instanceof Error ? err.message : '删除失败')
-        }
-      })
-    },
+function handleEnter(id: string) {
+  // 跳转到测试成绩页面，并传递班级ID作为路由参数
+  router.push({
+    path: '/pc/test-results',
+    query: { classId: id },
   })
 }
 </script>
