@@ -534,6 +534,26 @@ function handleImport() {
   message.info('导入功能开发中')
 }
 
+async function handleDownloadTemplate() {
+  await wrap(async () => {
+    try {
+      const blob = await testResultApi.downloadTemplate()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `测试成绩导入模板_${new Date().toISOString().slice(0, 10)}.xlsx`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      message.success('模板下载成功')
+    }
+    catch (err) {
+      message.error(err instanceof Error ? err.message : '模板下载失败')
+    }
+  })
+}
+
 async function handleStatistics() {
   try {
     await statisticsFormRef.value?.validate()
@@ -584,6 +604,9 @@ onMounted(async () => {
         </NButton>
         <NButton @click="handleImport">
           导入
+        </NButton>
+        <NButton @click="handleDownloadTemplate">
+          下载模板
         </NButton>
       </NSpace>
     </template>

@@ -99,4 +99,11 @@ export const testResultApi = {
       },
     })
   },
+
+  /**
+   * 下载导入模板
+   */
+  downloadTemplate: (): Promise<Blob> => {
+    return http.getBlob(`${BASE_PATH}/import-template`)
+  },
 }
