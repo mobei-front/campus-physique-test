@@ -73,7 +73,7 @@ const formData = reactive<any>({
   classId: '',
   termId: '',
   testItemId: '',
-  score: 0,
+  score: null,
   testDate: null,
   testerId: '',
 })
@@ -123,8 +123,7 @@ const formRules: FormRules = {
     { required: true, message: '请选择测试项目', trigger: 'change' },
   ],
   score: [
-    { required: true, message: '请输入分数', trigger: 'blur' },
-    { type: 'number', message: '请输入有效的分数', trigger: 'blur' },
+    { type: 'number', required: true, message: '请输入分数', trigger: 'blur' },
   ],
   testDate: [
     { required: true, message: '请选择测试日期', trigger: 'change' },
@@ -144,10 +143,11 @@ const statisticsFormRules: FormRules = {
 interface StudentTestResult {
   studentId: string
   studentName: string
+  gender: string
   className: string
   termName: string
+  remarke?: string // 可选的备注字段
   [testItemId: string]: any // 动态属性，用于存储各测试项目的成绩
-  remarke: string
 }
 
 // 将测试成绩数据按学生分组，横向展开
@@ -162,6 +162,7 @@ const studentTestResults = computed(() => {
         studentId: result.studentId,
         studentName: result.studentName,
         className: result.className,
+        gender: result.gender,
         termName: result.termName,
       }
     }
@@ -179,22 +180,31 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     {
       title: '学号',
       key: 'studentId',
-      ellipsis: { tooltip: true },
+      width: 120,
+      // ellipsis: { tooltip: true },
     },
     {
       title: '姓名',
       key: 'studentName',
-      ellipsis: { tooltip: true },
+      // ellipsis: { tooltip: true },
+      width: 80,
+    },
+    {
+      title: '性别',
+      key: 'gender',
+      width: 80,
     },
     {
       title: '班级',
       key: 'className',
-      ellipsis: { tooltip: true },
+      width: 200,
+      // ellipsis: { tooltip: true },
     },
     {
       title: '学期',
       key: 'termName',
-      ellipsis: { tooltip: true },
+      width: 100,
+      // ellipsis: { tooltip: true },
     },
   ]
 
@@ -213,14 +223,19 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
   const actionColumn: DataTableColumns<StudentTestResult>[0] = {
     title: '操作',
     key: 'actions',
-    width: 180,
+    width: 160,
     fixed: 'right',
     render: (row) => {
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          onClick: () => handleStudentEdit(row),
+          onClick: () => handleEdit(row),
         }, () => '编辑'),
+        h(NButton, {
+          size: 'small',
+          type: 'error',
+          onClick: () => handleDelete(row.id),
+        }, () => '删除'),
       ])
     },
   }
@@ -265,7 +280,7 @@ const formFields = computed<Array<{
 }>>(() => [
   {
     name: 'studentId',
-    label: '学生ID',
+    label: '学号',
     type: 'input',
     placeholder: '请输入学生ID',
   },
@@ -401,7 +416,7 @@ async function handleCreate() {
     classId: '',
     termId: '',
     testItemId: '',
-    score: 0,
+    score: null,
     testDate: null,
     testerId: '',
   })
@@ -419,7 +434,7 @@ async function handleEdit(row: TestResultResp) {
     termId: row.termId,
     testItemId: row.testItemId,
     score: row.score,
-    testDate: row.testDate,
+    testDate: row.testDate ? new Date(row.testDate) : null,
     testerId: row.testerId || '',
   })
   showModal.value = true
@@ -429,8 +444,14 @@ async function handleSubmit() {
   formLoading.value = true
 
   try {
+    // 准备提交数据，将 Date 对象转换为字符串
+    const submitData = {
+      ...formData,
+      testDate: formData.testDate instanceof Date ? formData.testDate.toISOString().split('T')[0] : formData.testDate
+    }
+
     if (modalType.value === 'create') {
-      const response = await testResultApi.create(formData)
+      const response = await testResultApi.create(submitData)
       if (response.code === 0) {
         message.success('创建成功')
         showModal.value = false
@@ -441,7 +462,7 @@ async function handleSubmit() {
       }
     }
     else if (formData.id) {
-      const response = await testResultApi.update(formData.id, formData as UpdateTestResultRequest)
+      const response = await testResultApi.update(formData.id, submitData as UpdateTestResultRequest)
       if (response.code === 0) {
         message.success('更新成功')
         showModal.value = false
@@ -458,12 +479,6 @@ async function handleSubmit() {
   finally {
     formLoading.value = false
   }
-}
-
-function handleStudentEdit(row: StudentTestResult) {
-  // 这里可以实现学生测试成绩的批量编辑功能
-  // 暂时先跳转到单个编辑页面，后续可以扩展为批量编辑
-  message.info('编辑功能开发中')
 }
 
 function handleDelete(id: string) {
@@ -630,7 +645,6 @@ onMounted(async () => {
         :data="studentTestResults"
         :loading="loading"
         :pagination="pagination"
-        :scroll-x="2000"
         remote
         @update:page="handlePageChange"
         @update:page-size="handlePageSizeChange"

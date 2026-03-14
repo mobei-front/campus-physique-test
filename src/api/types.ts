@@ -911,6 +911,7 @@ export interface TestResultResp {
   id: string
   studentId: string
   studentName: string
+  gender: string
   classId: string
   className: string
   termId: string

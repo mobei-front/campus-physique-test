@@ -145,8 +145,9 @@ defineExpose({
           </template>
           <template v-else-if="field.type === 'date'">
             <NDatePicker
-              v-model:value="formModel[field.name]"
-              type="date"
+              v-model:formatted-value="formModel[field.name]"
+              value-format="yyyy-MM-dd"
+              :type="field.type"
               :placeholder="field.placeholder"
               :disabled="field.disabled"
             />
@@ -188,6 +189,7 @@ defineExpose({
             />
           </template>
         </NFormItem>
+        {{ formModel }}
       </NForm>
     </NSpin>
     <template #footer>
