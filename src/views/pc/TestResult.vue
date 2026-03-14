@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
-import type { CreateTestResultRequest, ListTestResultRequest, TestResultResp, TestResultStatisticsRequest, UpdateTestResultRequest } from '@/api'
+import type { CreateTestResultRequest, ListTestResultRequest, TestResultResp, TestResultStatisticsRequest, UpdateTestResultRequest, TestItemResp } from '@/api'
 import {
   NButton,
   NCard,
@@ -104,6 +104,7 @@ const statisticsData = ref<{
 const classes = ref<Array<{ value: string, label: string }>>([])
 const terms = ref<Array<{ value: string, label: string }>>([])
 const testItems = ref<Array<{ value: string, label: string }>>([])
+const testItemsDetail = ref<Array<TestItemResp>>([])
 
 const formRules: FormRules = {
   studentId: [
@@ -139,54 +140,77 @@ const statisticsFormRules: FormRules = {
   ],
 }
 
-const columns: DataTableColumns<TestResultResp> = [
-  {
-    title: '学生ID',
-    key: 'studentId',
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '学生姓名',
-    key: 'studentName',
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '班级',
-    key: 'className',
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '学期',
-    key: 'termName',
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '测试项目',
-    key: 'testItemName',
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '分数',
-    key: 'score',
-    width: 100,
-  },
-  {
-    title: '单位',
-    key: 'unit',
-    width: 100,
-  },
-  {
-    title: '测试日期',
-    key: 'testDate',
-    width: 150,
-    render: row => dateFormatter.format(new Date(row.testDate)),
-  },
-  {
-    title: '测试员',
-    key: 'testerName',
-    ellipsis: { tooltip: true },
-  },
-  {
+// 定义横向展开的学生测试成绩类型
+interface StudentTestResult {
+  studentId: string
+  studentName: string
+  className: string
+  termName: string
+  [testItemId: string]: any // 动态属性，用于存储各测试项目的成绩
+  remarke: string
+}
+
+// 将测试成绩数据按学生分组，横向展开
+const studentTestResults = computed(() => {
+  const grouped: Record<string, StudentTestResult> = {}
+
+  testResults.value.forEach(result => {
+    const key = `${result.studentId}_${result.termId}`
+
+    if (!grouped[key]) {
+      grouped[key] = {
+        studentId: result.studentId,
+        studentName: result.studentName,
+        className: result.className,
+        termName: result.termName,
+      }
+    }
+
+    // 将每个测试项目的成绩存储为动态属性
+    grouped[key][result.testItemId] = result.score
+  })
+
+  return Object.values(grouped)
+})
+
+// 动态生成表格列
+const columns = computed<DataTableColumns<StudentTestResult>>(() => {
+  const baseColumns: DataTableColumns<StudentTestResult> = [
+    {
+      title: '学号',
+      key: 'studentId',
+      ellipsis: { tooltip: true },
+    },
+    {
+      title: '姓名',
+      key: 'studentName',
+      ellipsis: { tooltip: true },
+    },
+    {
+      title: '班级',
+      key: 'className',
+      ellipsis: { tooltip: true },
+    },
+    {
+      title: '学期',
+      key: 'termName',
+      ellipsis: { tooltip: true },
+    },
+  ]
+
+  // 为每个测试项目添加一列
+  const testItemColumns = testItemsDetail.value.map(testItem => ({
+    title: testItem.name,
+    key: testItem.id,
+    width: 120,
+    render: (row: StudentTestResult) => {
+      const score = row[testItem.id]
+      return score !== undefined ? `${score} ${testItem.unit}` : '-'
+    },
+  }))
+
+  // 添加操作列
+  const actionColumn: DataTableColumns<StudentTestResult>[0] = {
     title: '操作',
     key: 'actions',
     width: 180,
@@ -195,17 +219,14 @@ const columns: DataTableColumns<TestResultResp> = [
       return h(NSpace, null, () => [
         h(NButton, {
           size: 'small',
-          onClick: () => handleEdit(row),
+          onClick: () => handleStudentEdit(row),
         }, () => '编辑'),
-        h(NButton, {
-          size: 'small',
-          type: 'error',
-          onClick: () => handleDelete(row.id),
-        }, () => '删除'),
       ])
     },
-  },
-]
+  }
+
+  return [...baseColumns, ...testItemColumns, actionColumn]
+})
 
 const modalTitle = computed(() => modalType.value === 'create' ? '新建测试成绩' : '编辑测试成绩')
 
@@ -334,13 +355,20 @@ async function fetchTerms() {
 }
 
 async function fetchTestItems() {
-  if (testItems.value.length > 0)
+  if (testItems.value.length > 0 && testItemsDetail.value.length > 0)
     return
 
   try {
-    const response = await testItemApi.getOptions()
-    if (response.code === 0 && response.data) {
-      testItems.value = response.data
+    // 获取测试项目选项列表
+    const optionsResponse = await testItemApi.getOptions()
+    if (optionsResponse.code === 0 && optionsResponse.data) {
+      testItems.value = optionsResponse.data
+    }
+
+    // 获取测试项目详细信息
+    const listResponse = await testItemApi.list({ page: 1, pageSize: 100 })
+    if (listResponse.code === 0 && listResponse.data && listResponse.data.list) {
+      testItemsDetail.value = listResponse.data.list
     }
   }
   catch (err) {
@@ -430,6 +458,12 @@ async function handleSubmit() {
   finally {
     formLoading.value = false
   }
+}
+
+function handleStudentEdit(row: StudentTestResult) {
+  // 这里可以实现学生测试成绩的批量编辑功能
+  // 暂时先跳转到单个编辑页面，后续可以扩展为批量编辑
+  message.info('编辑功能开发中')
 }
 
 function handleDelete(id: string) {
@@ -593,10 +627,10 @@ onMounted(async () => {
 
       <NDataTable
         :columns="columns"
-        :data="testResults"
+        :data="studentTestResults"
         :loading="loading"
         :pagination="pagination"
-        :scroll-x="1400"
+        :scroll-x="2000"
         remote
         @update:page="handlePageChange"
         @update:page-size="handlePageSizeChange"
