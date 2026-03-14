@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { DataTableColumns, FormInst, FormRules } from 'naive-ui'
-import type { CreateTestResultRequest, ListTestResultRequest, TestResultResp, TestResultStatisticsRequest, UpdateTestResultRequest, TestItemResp } from '@/api'
+import type { DataTableColumns, FormInst, FormRules, NUploadDragger } from 'naive-ui'
+import type { CreateTestResultRequest, ListTestResultRequest, TestResultResp, TestResultStatisticsRequest, UpdateTestResultRequest, TestItemResp } from '@/api';
 import {
   NButton,
   NCard,
@@ -15,6 +15,7 @@ import {
   NSelect,
   NSpace,
   NStatistic,
+  NUpload,
 } from 'naive-ui'
 import { computed, h, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -529,9 +530,61 @@ async function handleExport() {
   })
 }
 
+const showImportModal = ref(false)
+const importLoading = ref(false)
+const importFileList = ref<Array<any>>([])
+const importFile = ref<File | null>(null)
+
 function handleImport() {
-  // 这里可以添加文件上传逻辑
-  message.info('导入功能开发中')
+  showImportModal.value = true
+  importFile.value = null
+  importFileList.value = []
+}
+
+function handleFileChange(data: any) {
+  if (data.fileList && data.fileList.length > 0) {
+    importFile.value = data.fileList[0].file
+  } else {
+    importFile.value = null
+  }
+}
+
+async function handleImportSubmit() {
+  if (!importFile.value) {
+    message.warning('请选择要导入的文件')
+    return
+  }
+
+  importLoading.value = true
+
+  try {
+    const formData = new FormData()
+    formData.append('file', importFile.value)
+
+    const response = await testResultApi.import(formData)
+    if (response.code === 0) {
+      message.success(`导入成功，成功 ${response.data.success} 条，失败 ${response.data.failed} 条`)
+      if (response.data.errors && response.data.errors.length > 0) {
+        // 显示错误信息
+        dialog.warning({
+          title: '导入错误',
+          content: response.data.errors.join('\n'),
+          positiveText: '确定',
+        })
+      }
+      showImportModal.value = false
+      refresh()
+    }
+    else {
+      message.error(response.message)
+    }
+  }
+  catch (err) {
+    message.error(err instanceof Error ? err.message : '导入失败')
+  }
+  finally {
+    importLoading.value = false
+  }
 }
 
 async function handleDownloadTemplate() {
@@ -754,6 +807,55 @@ onMounted(async () => {
           </NGi>
         </NGrid>
       </div>
+    </NModal>
+
+    <!-- 导入模态框 -->
+    <NModal
+      v-model:show="showImportModal"
+      title="导入测试成绩"
+      preset="card"
+      style="width: 500px"
+    >
+      <NSpin :show="importLoading">
+        <div class="p-4">
+          <NFormItem label="上传文件">
+            <NUpload
+              v-model:file-list="importFileList"
+              :max="1"
+              accept=".xlsx,.xls"
+              @change="handleFileChange"
+            >
+              <NUploadDragger>
+                <div style="margin-bottom: 12px">
+                  <n-icon size="48" :depth="3">
+                    <ArchiveIcon />
+                  </n-icon>
+                </div>
+                <n-text style="font-size: 16px">
+                  点击或者拖动文件到该区域来上传
+                </n-text>
+                <n-p depth="3" style="margin: 8px 0 0 0">
+                  请不要上传敏感数据，比如你的银行卡号和密码，信用卡号有效期和安全码
+                </n-p>
+              </nUploadDragger>
+            </NUpload>
+          </NFormItem>
+          <div class="mt-4 text-gray-500 text-sm">
+            <p>支持的文件格式：.xlsx, .xls</p>
+            <p class="mt-2">请先下载模板，按照模板格式填写数据后再导入</p>
+          </div>
+        </div>
+      </NSpin>
+      <template #footer>
+        <NSpace justify="end">
+          <NButton @click="showImportModal = false">
+            取消
+          </NButton>
+          <NButton type="primary" :loading="importLoading" @click="handleImportSubmit">
+            导入
+          </NButton>
+        </NSpace>
+      </template>
     </NModal>
   </NCard>
 </template>

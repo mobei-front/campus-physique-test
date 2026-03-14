@@ -39,6 +39,14 @@ export interface PageRequest {
 }
 
 /**
+ * 通用选项类型响应
+ */
+export interface OptionResp {
+  value: string
+  label: string
+}
+
+/**
  * 查询参数类型（支持任意对象）
  */
 export type QueryParams = Record<string, unknown>

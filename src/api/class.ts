@@ -7,6 +7,7 @@ import type {
   ClassResp,
   CreateClassRequest,
   ListClassRequest,
+  OptionResp,
   PageData,
   PatchClassRequest,
   UpdateClassRequest,
@@ -68,7 +69,7 @@ export const classApi = {
   /**
    * 获取班级下拉列表
    */
-  getOptions: (): Promise<ApiResponse<Array<{ id: string, name: string }>>> => {
-    return http.get<Array<{ id: string, name: string }>>(`${BASE_PATH}/options`)
+  getOptions: (): Promise<ApiResponse<Array<OptionResp>>> => {
+    return http.get<Array<OptionResp>>(`${BASE_PATH}/options`)
   },
 }
