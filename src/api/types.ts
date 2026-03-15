@@ -922,11 +922,11 @@ export interface TestResultResp {
   gender: string
   classId: string
   className: string
+  testItemId: string
   termId: string
   termName: string
-  testItemId: string
-  testItemName: string
   score: number
+  remarks?: string
   unit: string
   testDate: string
   testerId?: string

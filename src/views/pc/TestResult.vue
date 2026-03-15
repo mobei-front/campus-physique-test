@@ -15,6 +15,7 @@ import {
   NSelect,
   NSpace,
   NStatistic,
+  NTag,
   NUpload,
 } from 'naive-ui'
 import { computed, h, onMounted, reactive, ref, watch } from 'vue'
@@ -149,7 +150,7 @@ interface StudentTestResult {
   gender: string
   className: string
   termName: string
-  remarke?: string // 可选的备注字段
+  remarks?: string // 可选的备注字段
   [testItemId: string]: any // 动态属性，用于存储各测试项目的成绩
 }
 
@@ -172,6 +173,8 @@ const studentTestResults = computed(() => {
 
     // 将每个测试项目的成绩存储为动态属性
     grouped[key][result.testItemId] = result.score
+    // 存储备注
+    grouped[key].remarks = result.remarks
   })
 
   return Object.values(grouped)
@@ -198,14 +201,12 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     {
       title: '班级',
       key: 'className',
-      width: 200,
-      ellipsis: { tooltip: true },
+      width: 250,
     },
     {
       title: '学期',
       key: 'termName',
       width: 100,
-      ellipsis: { tooltip: true },
     },
   ]
 
@@ -216,15 +217,32 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     width: 120,
     render: (row: StudentTestResult) => {
       const score = row[testItem.id]
-      return score !== undefined ? `${score} ${testItem.unit}` : '-'
+      return score !== undefined && score !== null ? `${score} ${testItem.unit}` : '-'
     },
   }))
+
+  // 添加备注列
+  const remarkColumn: DataTableColumns<StudentTestResult>[0] = {
+    title: '备注',
+    key: 'remarks',
+    // width: 80,
+    fixed: 'right',
+    render: (row: StudentTestResult) => {
+      return h(NTag, {
+        type: 'primary',
+        rounded: true,
+        style: {
+          marginRight: '5px',
+        },
+      }, () => row.remarks || '-')
+    },
+  }
 
   // 添加操作列
   const actionColumn: DataTableColumns<StudentTestResult>[0] = {
     title: '操作',
     key: 'actions',
-    width: 160,
+    width: 100,
     fixed: 'right',
     render: (row) => {
       return h(NSpace, null, () => [
@@ -241,7 +259,7 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     },
   }
 
-  return [...baseColumns, ...testItemColumns, actionColumn]
+  return [...baseColumns, ...testItemColumns, remarkColumn, actionColumn]
 })
 
 const modalTitle = computed(() => modalType.value === 'create' ? '新建测试成绩' : '编辑测试成绩')
@@ -729,8 +747,9 @@ onMounted(async () => {
         :data="studentTestResults"
         :loading="loading"
         :pagination="pagination"
-        :scroll-x="1000"
+        striped
         remote
+        bottom-bordered
         @update:page="handlePageChange"
         @update:page-size="handlePageSizeChange"
       />
