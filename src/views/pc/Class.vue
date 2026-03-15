@@ -9,7 +9,7 @@ import {
   NSelect,
   NSpace,
 } from 'naive-ui'
-import { computed, h, reactive, ref } from 'vue'
+import { computed, h, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { classApi, departmentApi } from '@/api'
 
@@ -49,7 +49,7 @@ const {
   requestFn: params => classApi.list(params),
 })
 
-const departments = ref<Array<{ id: string, name: string }>>([])
+const departments = ref<Array<{ value: string, label: string }>>([])
 
 const columns: DataTableColumns<ClassResp> = [
   {
@@ -105,19 +105,19 @@ const columns: DataTableColumns<ClassResp> = [
 
 const departmentOptions = computed(() => {
   return departments.value.map(dept => ({
-    label: dept.name,
-    value: dept.id,
+    label: dept.label,
+    value: dept.value,
   }))
 })
 
-async function fetchDepartments() {
+async function fetchDepartmentOption() {
   if (departments.value.length > 0)
     return
 
   try {
-    const response = await departmentApi.list()
-    if (response.code === 0 && response.data && response.data.list) {
-      departments.value = response.data.list.map((dept: any) => ({ id: dept.id, name: dept.name }))
+    const response = await departmentApi.getOptions()
+    if (response.code === 0 && response.data) {
+      departments.value = response.data
     }
   }
   catch (err) {
@@ -144,6 +144,10 @@ function handleEnter(id: string) {
     query: { classId: id },
   })
 }
+
+onMounted(async () => {
+  await fetchDepartmentOption()
+})
 </script>
 
 <template>

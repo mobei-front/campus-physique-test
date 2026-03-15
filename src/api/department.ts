@@ -127,4 +127,11 @@ export const departmentApi = {
   setPrimaryDepartment: (userId: string, departmentId: string): Promise<ApiResponse<void>> => {
     return http.put<void>(`${BASE_PATH}/users/${userId}/${departmentId}/primary`)
   },
+
+  /**
+   * 获取部门选项列表
+   */
+  getOptions: (): Promise<ApiResponse<Array<{ id: string, name: string }>>> => {
+    return http.get<Array<{ id: string, name: string }>>(`${BASE_PATH}/options`)
+  },
 }
