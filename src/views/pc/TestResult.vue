@@ -38,11 +38,11 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
 const searchForm = reactive<ListTestResultRequest>({
   studentId: '',
   studentName: '',
-  classId: '',
-  termId: '',
-  testItemId: '',
+  classId: undefined,
+  termId: undefined,
+  testItemId: undefined,
   testDate: undefined,
-  testerId: '',
+  testerId: undefined,
 })
 
 // 用于 NDatePicker 的响应式日期值
@@ -71,14 +71,14 @@ const modalType = ref<'create' | 'edit'>('create')
 const formLoading = ref(false)
 const formData = reactive<any>({
   id: undefined,
-  studentId: '',
-  studentName: '',
-  classId: '',
-  termId: '',
-  testItemId: '',
+  studentId: null,
+  studentName: null,
+  classId: undefined,
+  termId: null,
+  testItemId: null,
   score: null,
   testDate: null,
-  testerId: '',
+  testerId: null,
 })
 
 const statisticsFormRef = ref<FormInst | null>(null)
@@ -111,7 +111,7 @@ const testItemsDetail = ref<Array<TestItemResp>>([])
 
 const formRules: FormRules = {
   studentId: [
-    { required: true, message: '请输入学生ID', trigger: 'blur' },
+    { required: true, message: '请输入学生学号', trigger: 'blur' },
   ],
   studentName: [
     { required: true, message: '请输入学生姓名', trigger: 'blur' },
@@ -184,12 +184,10 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
       title: '学号',
       key: 'studentId',
       width: 120,
-      // ellipsis: { tooltip: true },
     },
     {
       title: '姓名',
       key: 'studentName',
-      // ellipsis: { tooltip: true },
       width: 80,
     },
     {
@@ -201,13 +199,13 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
       title: '班级',
       key: 'className',
       width: 200,
-      // ellipsis: { tooltip: true },
+      ellipsis: { tooltip: true },
     },
     {
       title: '学期',
       key: 'termName',
       width: 100,
-      // ellipsis: { tooltip: true },
+      ellipsis: { tooltip: true },
     },
   ]
 
@@ -731,6 +729,7 @@ onMounted(async () => {
         :data="studentTestResults"
         :loading="loading"
         :pagination="pagination"
+        :scroll-x="1000"
         remote
         @update:page="handlePageChange"
         @update:page-size="handlePageSizeChange"
