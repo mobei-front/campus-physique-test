@@ -939,41 +939,41 @@ export interface TestResultResp {
  * 测试结果列表请求参数
  */
 export interface ListTestResultRequest extends PageRequest {
-  studentId?: string
-  studentName?: string
-  classId?: string
-  termId?: string
-  testItemId?: string
-  testDate?: string
-  testerId?: string
+  studentId?: string | null
+  studentName?: string | null
+  classId?: string | null
+  termId?: string | null
+  testItemId?: string | null
+  testDate?: string | null
+  testerId?: string | null
 }
 
 /**
  * 创建测试结果请求
  */
 export interface CreateTestResultRequest {
-  studentId: string
-  studentName: string
-  classId: string
-  termId: string
-  testItemId: string
-  score: number
-  testDate: string
-  testerId?: string
+  studentId: string | null
+  studentName: string | null
+  classId: string | null
+  termId: string | null
+  testItemId: string | null
+  score: number | null
+  testDate: string | null
+  testerId?: string | null
 }
 
 /**
  * 更新测试结果请求
  */
 export interface UpdateTestResultRequest {
-  studentId: string
-  studentName: string
-  classId: string
-  termId: string
-  testItemId: string
-  score: number
-  testDate: string
-  testerId?: string
+  studentId: string | null
+  studentName: string | null
+  classId: string | null
+  termId: string | null
+  testItemId: string | null
+  score: number | null
+  testDate: string | null
+  testerId?: string | null
 }
 
 /**

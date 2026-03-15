@@ -130,9 +130,9 @@ function handleSearch() {
 }
 
 function handleReset() {
-  searchForm.name = ''
-  searchForm.code = ''
-  searchForm.departmentId = undefined
+  searchForm.name = null
+  searchForm.code = null
+  searchForm.departmentId = null
   searchForm.status = undefined
   handleSearch()
 }
