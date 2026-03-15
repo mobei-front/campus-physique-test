@@ -397,13 +397,13 @@ function handleSearch() {
 }
 
 function handleReset() {
-  searchForm.studentId = ''
-  searchForm.studentName = ''
-  searchForm.classId = ''
-  searchForm.termId = ''
-  searchForm.testItemId = ''
+  searchForm.studentId = undefined
+  searchForm.studentName = undefined
+  searchForm.classId = undefined
+  searchForm.termId = undefined
+  searchForm.testItemId = undefined
   testDateValue.value = null
-  searchForm.testerId = ''
+  searchForm.testerId = undefined
   handleSearch()
 }
 
@@ -412,14 +412,14 @@ async function handleCreate() {
   modalType.value = 'create'
   Object.assign(formData, {
     id: undefined,
-    studentId: '',
-    studentName: '',
-    classId: '',
-    termId: '',
-    testItemId: '',
+    studentId: undefined,
+    studentName: undefined,
+    classId: undefined,
+    termId: undefined,
+    testItemId: undefined,
     score: null,
     testDate: null,
-    testerId: '',
+    testerId: undefined,
   })
   showModal.value = true
 }
