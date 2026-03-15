@@ -33,7 +33,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
 const searchForm = reactive<ListClassRequest>({
   name: '',
   code: '',
-  departmentId: '',
+  departmentId: undefined,
   status: undefined,
 })
 
@@ -132,7 +132,7 @@ function handleSearch() {
 function handleReset() {
   searchForm.name = ''
   searchForm.code = ''
-  searchForm.departmentId = ''
+  searchForm.departmentId = undefined
   searchForm.status = undefined
   handleSearch()
 }
