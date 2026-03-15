@@ -56,37 +56,40 @@ const columns: DataTableColumns<ClassResp> = [
     title: '班级名称',
     key: 'name',
     ellipsis: { tooltip: true },
+    width: 100,
   },
   {
     title: '班级编码',
     key: 'code',
-    ellipsis: { tooltip: true },
+    width: 50,
   },
   {
     title: '所属部门',
     key: 'departmentName',
+    width: 60,
     ellipsis: { tooltip: true },
   },
   {
     title: '体育教师',
     key: 'teacherName',
+    width: 50,
     ellipsis: { tooltip: true },
   },
   {
     title: '学生人数',
     key: 'studentCount',
-    width: 100,
+    width: 50,
   },
   {
     title: '创建时间',
     key: 'createdAt',
-    width: 180,
+    width: 80,
     render: row => dateTimeFormatter.format(new Date(row.createdAt)),
   },
   {
     title: '操作',
     key: 'actions',
-    width: 180,
+    width: 50,
     fixed: 'right',
     render: (row) => {
       return h(NSpace, null, () => [
@@ -166,8 +169,8 @@ function handleEnter(id: string) {
         <NFormItem label="所属部门">
           <NSelect
             v-model:value="searchForm.departmentId"
-            :options="departmentOptions"
             placeholder="请选择部门"
+            :options="departmentOptions"
             clearable
           />
         </NFormItem>
@@ -187,7 +190,7 @@ function handleEnter(id: string) {
         :data="classes"
         :loading="loading"
         :pagination="pagination"
-        :scroll-x="1200"
+        :scroll-x="1000"
         remote
         @update:page="handlePageChange"
         @update:page-size="handlePageSizeChange"
