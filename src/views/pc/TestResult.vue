@@ -257,44 +257,6 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     },
   ]
 
-  // // 添加备注列
-  // const remarkColumn: DataTableColumns<StudentTestResult>[0] = {
-  //   title: '备注',
-  //   key: 'remarks',
-  //   // width: 80,
-  //   fixed: 'right',
-  //   render: (row: StudentTestResult) => {
-  //     return h(NTag, {
-  //       type: 'primary',
-  //       rounded: true,
-  //       style: {
-  //         marginRight: '5px',
-  //       },
-  //     }, () => row.remarks || '-')
-  //   },
-  // }
-
-  // // 添加操作列
-  // const actionColumn: DataTableColumns<StudentTestResult>[0] = {
-  //   title: '操作',
-  //   key: 'actions',
-  //   width: 100,
-  //   fixed: 'right',
-  //   render: (row) => {
-  //     return h(NSpace, null, () => [
-  //       h(NButton, {
-  //         size: 'small',
-  //         onClick: () => handleEdit(row),
-  //       }, () => '编辑'),
-  //       h(NButton, {
-  //         size: 'small',
-  //         type: 'error',
-  //         onClick: () => handleDelete(row.id),
-  //       }, () => '删除'),
-  //     ])
-  //   },
-  // }
-
   return [...baseColumns, ...testItemColumns, ...rightColumns]
 })
 
@@ -337,7 +299,7 @@ const formFields = computed<Array<{
     name: 'studentId',
     label: '学号',
     type: 'input',
-    placeholder: '请输入学生ID',
+    placeholder: '请输入学生学号',
   },
   {
     name: 'studentName',
@@ -357,7 +319,7 @@ const formFields = computed<Array<{
     label: '学期',
     type: 'select',
     placeholder: '请选择学期',
-    options: termOptions.value,
+    options: termOptions.value.length,
   },
   {
     name: 'testItemId',
@@ -687,6 +649,18 @@ async function handleStatistics() {
 onMounted(async () => {
   await fetchOptions()
 
+  // 获取当前学期并设置为默认值
+  try {
+    const currentTermResponse = await termApi.getCurrent()
+    if (currentTermResponse.code === 0 && currentTermResponse.data) {
+      searchForm.termId = currentTermResponse.data.id
+    }
+  }
+  catch (err) {
+    // 获取当前学期失败，不影响其他功能
+    message.error(`获取当前学期失败${err}`)
+  }
+
   // 检查是否有班级ID参数
   const classId = route.query.classId as string
   if (classId) {
@@ -718,10 +692,10 @@ onMounted(async () => {
 
     <NSpace vertical size="large">
       <NForm :model="searchForm" layout="inline">
-        <NFormItem label="学生ID">
+        <NFormItem label="学号">
           <NInput
             v-model:value="searchForm.studentId"
-            placeholder="请输入学生ID"
+            placeholder="请输入学生学号"
             clearable
             @keyup.enter="handleSearch"
           />
