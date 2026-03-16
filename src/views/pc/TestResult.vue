@@ -169,12 +169,12 @@ const studentTestResults = computed(() => {
         gender: result.gender,
         termName: result.termName,
       }
+      // 将每个测试项目的成绩存储为动态属性
+      grouped[key][result.testItemId] = result.score
+      // 存储备注
+      // for (let i; i<result.test)
+      grouped[key].remarks = result.remarks
     }
-
-    // 将每个测试项目的成绩存储为动态属性
-    grouped[key][result.testItemId] = result.score
-    // 存储备注
-    grouped[key].remarks = result.remarks
   })
 
   return Object.values(grouped)
@@ -212,12 +212,13 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
 
   // 为每个测试项目添加一列
   const testItemColumns = testItemsDetail.value.map(testItem => ({
+
     title: testItem.name,
-    key: testItem.id,
+    key: testItem.name,
     width: 120,
     render: (row: StudentTestResult) => {
       const score = row[testItem.id]
-      return score !== undefined && score !== null ? `${score} ${testItem.unit}` : '-'
+      return score !== undefined && score !== null ? `${score} ${testItem.unit}` : '——'
     },
   }))
 
