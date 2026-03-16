@@ -103,7 +103,7 @@ export const testResultApi = {
   /**
    * 下载导入模板
    */
-  downloadTemplate: (): Promise<Blob> => {
-    return http.getBlob(`${BASE_PATH}/import-template`)
+  downloadTemplate: (classId?: string): Promise<Blob> => {
+    return http.getBlob(`${BASE_PATH}/import-template`, { params: { classId } })
   },
 }

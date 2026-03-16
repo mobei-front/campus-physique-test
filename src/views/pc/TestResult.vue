@@ -285,8 +285,6 @@ const testItemOptions = computed(() => {
 
 // 监听测试项目变化，更新分数范围
 watch(() => formData.testItemId, (newTestItemId) => {
-  console.log("用户选择的体测项目发生变化", newTestItemId);
-
   if (newTestItemId) {
     const testItem = testItemsDetail.value.find(item => item.id === newTestItemId)
     if (testItem) {
@@ -624,7 +622,7 @@ async function handleImportSubmit() {
 async function handleDownloadTemplate() {
   await wrap(async () => {
     try {
-      const blob = await testResultApi.downloadTemplate()
+      const blob = await testResultApi.downloadTemplate(searchForm.classId || undefined)
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

@@ -53,15 +53,15 @@ const departments = ref<Array<{ value: string, label: string }>>([])
 
 const columns: DataTableColumns<ClassResp> = [
   {
+    title: '班级编码',
+    key: 'code',
+    width: 50,
+  },
+  {
     title: '班级名称',
     key: 'name',
     ellipsis: { tooltip: true },
     width: 100,
-  },
-  {
-    title: '班级编码',
-    key: 'code',
-    width: 50,
   },
   {
     title: '所属部门',
@@ -87,12 +87,13 @@ const columns: DataTableColumns<ClassResp> = [
     render: row => dateTimeFormatter.format(new Date(row.createdAt)),
   },
   {
-    title: '待测人数',
+    title: '测试人数',
     key: 'testProportion',
     width: 100,
     fixed: 'right',
     render(row) {
-      return `${row.testCount}/${row.studentCount}`
+      // 确保测试人数能正常显示，避免undefined
+      return `${row.testCount ?? 0}/${row.studentCount ?? 0}`
     },
   },
   {
@@ -163,18 +164,18 @@ onMounted(async () => {
   <NCard title="班级管理" :bordered="false">
     <NSpace vertical size="large">
       <NForm :model="searchForm" layout="inline">
-        <NFormItem label="班级名称">
-          <NInput
-            v-model:value="searchForm.name"
-            placeholder="请输入班级名称"
-            clearable
-            @keyup.enter="handleSearch"
-          />
-        </NFormItem>
         <NFormItem label="班级编码">
           <NInput
             v-model:value="searchForm.code"
             placeholder="请输入班级编码"
+            clearable
+            @keyup.enter="handleSearch"
+          />
+        </NFormItem>
+        <NFormItem label="班级名称">
+          <NInput
+            v-model:value="searchForm.name"
+            placeholder="请输入班级名称"
             clearable
             @keyup.enter="handleSearch"
           />
