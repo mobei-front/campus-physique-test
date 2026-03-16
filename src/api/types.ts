@@ -861,6 +861,7 @@ export interface TestItemResp {
   unit: string
   minValue?: number
   maxValue?: number
+  dataType?: number
   isActive: boolean
   createdAt: string
   updatedAt: string

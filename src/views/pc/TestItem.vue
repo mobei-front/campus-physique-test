@@ -58,9 +58,10 @@ const formLoading = ref(false)
 const formData = reactive<CreateTestItemRequest & { id?: string }>({
   name: '',
   description: '',
-  unit: '',
+  unit: null,
   minValue: null,
   maxValue: null,
+  dataType: null,
 })
 
 const formRules: FormRules = {
@@ -71,6 +72,15 @@ const formRules: FormRules = {
   unit: [
     { required: true, message: '请输入单位', trigger: 'blur' },
     { min: 1, max: 10, message: '单位长度为1-10个字符', trigger: 'blur' },
+  ],
+  dataType: [
+    { required: true, message: '请选择数据类型', trigger: 'blur' },
+  ],
+  minValue: [
+    { required: true, message: '请输入最低分', trigger: 'blur' },
+  ],
+  maxValue: [
+    { required: true, message: '请输入最高分', trigger: 'blur' },
   ],
 }
 
@@ -159,7 +169,8 @@ function handleCreate() {
     id: undefined,
     name: '',
     description: '',
-    unit: '',
+    unit: null,
+    dataType: null,
     minValue: null,
     maxValue: null,
     isActive: null,
@@ -177,6 +188,7 @@ function handleEdit(row: TestItemResp) {
     minValue: row.minValue,
     maxValue: row.maxValue,
     isActive: row.isActive,
+    dataType: row.dataType,
   })
   showModal.value = true
 }
@@ -328,6 +340,17 @@ function handleDelete(id: string) {
           ],
         },
         {
+          name: 'dataType',
+          label: '数据类型',
+          type: 'select',
+          placeholder: '请选择数据类型',
+          options: [
+            { label: '整数', value: 'integer' },
+            { label: '小数', value: 'decimal' },
+            { label: '时间', value: 'string' },
+          ],
+        },
+        {
           name: 'minValue',
           label: '最低分',
           type: 'number',
@@ -343,7 +366,7 @@ function handleDelete(id: string) {
           type: 'select',
           placeholder: '请选择状态',
           disabled: modalType === 'create',
-          options: statusOptions
+          options: statusOptions,
         },
       ]"
       @submit="handleSubmit"
