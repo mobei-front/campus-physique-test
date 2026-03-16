@@ -172,7 +172,6 @@ const studentTestResults = computed(() => {
       // 将每个测试项目的成绩存储为动态属性
       grouped[key][result.testItemId] = result.score
       // 存储备注
-      // for (let i; i<result.test)
       grouped[key].remarks = result.remarks
     }
   })
