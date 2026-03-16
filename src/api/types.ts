@@ -743,6 +743,7 @@ export interface ClassResp {
   headTeacherId?: string
   headTeacherName: string
   studentCount: number
+  testCount: number
   status: number
   createdAt: string
   updatedAt: string

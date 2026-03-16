@@ -87,6 +87,15 @@ const columns: DataTableColumns<ClassResp> = [
     render: row => dateTimeFormatter.format(new Date(row.createdAt)),
   },
   {
+    title: '待测人数',
+    key: 'testProportion',
+    width: 100,
+    fixed: 'right',
+    render(row) {
+      return `${row.testCount}/${row.studentCount}`
+    },
+  },
+  {
     title: '操作',
     key: 'actions',
     width: 50,

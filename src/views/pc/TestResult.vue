@@ -184,28 +184,27 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
   const baseColumns: DataTableColumns<StudentTestResult> = [
     {
       title: '学号',
+      fixed: 'left',
       key: 'studentId',
       width: 120,
     },
     {
       title: '姓名',
+      fixed: 'left',
       key: 'studentName',
       width: 80,
     },
     {
       title: '性别',
+      fixed: 'left',
       key: 'gender',
-      width: 80,
+      width: 60,
     },
     {
       title: '班级',
+      fixed: 'left',
       key: 'className',
-      width: 250,
-    },
-    {
-      title: '学期',
-      key: 'termName',
-      width: 100,
+      width: 200,
     },
   ]
 
@@ -214,52 +213,89 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
 
     title: testItem.name,
     key: testItem.name,
-    width: 120,
+    width: 100,
     render: (row: StudentTestResult) => {
       const score = row[testItem.id]
       return score !== undefined && score !== null ? `${score} ${testItem.unit}` : '——'
     },
   }))
 
-  // 添加备注列
-  const remarkColumn: DataTableColumns<StudentTestResult>[0] = {
-    title: '备注',
-    key: 'remarks',
-    // width: 80,
-    fixed: 'right',
-    render: (row: StudentTestResult) => {
-      return h(NTag, {
-        type: 'primary',
-        rounded: true,
-        style: {
-          marginRight: '5px',
-        },
-      }, () => row.remarks || '-')
+  const rightColumns: DataTableColumns<StudentTestResult> = [
+    {
+      title: '备注',
+      key: 'remarks',
+      // width: 80,
+      fixed: 'right',
+      render: (row: StudentTestResult) => {
+        return h(NTag, {
+          type: 'primary',
+          rounded: true,
+          style: {
+            marginRight: '5px',
+          },
+        }, () => row.remarks || '-')
+      },
     },
-  }
-
-  // 添加操作列
-  const actionColumn: DataTableColumns<StudentTestResult>[0] = {
-    title: '操作',
-    key: 'actions',
-    width: 100,
-    fixed: 'right',
-    render: (row) => {
-      return h(NSpace, null, () => [
-        h(NButton, {
-          size: 'small',
-          onClick: () => handleEdit(row),
-        }, () => '编辑'),
-        h(NButton, {
-          size: 'small',
-          type: 'error',
-          onClick: () => handleDelete(row.id),
-        }, () => '删除'),
-      ])
+    {
+      title: '操作',
+      key: 'actions',
+      width: 100,
+      fixed: 'right',
+      render: (row) => {
+        return h(NSpace, null, () => [
+          h(NButton, {
+            size: 'small',
+            onClick: () => handleEdit(row),
+          }, () => '编辑'),
+          h(NButton, {
+            size: 'small',
+            type: 'error',
+            onClick: () => handleDelete(row.id),
+          }, () => '删除'),
+        ])
+      },
     },
-  }
+  ]
 
-  return [...baseColumns, ...testItemColumns, remarkColumn, actionColumn]
+  // // 添加备注列
+  // const remarkColumn: DataTableColumns<StudentTestResult>[0] = {
+  //   title: '备注',
+  //   key: 'remarks',
+  //   // width: 80,
+  //   fixed: 'right',
+  //   render: (row: StudentTestResult) => {
+  //     return h(NTag, {
+  //       type: 'primary',
+  //       rounded: true,
+  //       style: {
+  //         marginRight: '5px',
+  //       },
+  //     }, () => row.remarks || '-')
+  //   },
+  // }
+
+  // // 添加操作列
+  // const actionColumn: DataTableColumns<StudentTestResult>[0] = {
+  //   title: '操作',
+  //   key: 'actions',
+  //   width: 100,
+  //   fixed: 'right',
+  //   render: (row) => {
+  //     return h(NSpace, null, () => [
+  //       h(NButton, {
+  //         size: 'small',
+  //         onClick: () => handleEdit(row),
+  //       }, () => '编辑'),
+  //       h(NButton, {
+  //         size: 'small',
+  //         type: 'error',
+  //         onClick: () => handleDelete(row.id),
+  //       }, () => '删除'),
+  //     ])
+  //   },
+  // }
+
+  return [...baseColumns, ...testItemColumns, ...rightColumns]
 })
 
 const modalTitle = computed(() => modalType.value === 'create' ? '新建测试成绩' : '编辑测试成绩')
