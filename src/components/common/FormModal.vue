@@ -189,7 +189,6 @@ defineExpose({
             />
           </template>
         </NFormItem>
-        {{ formModel }}
       </NForm>
     </NSpin>
     <template #footer>
