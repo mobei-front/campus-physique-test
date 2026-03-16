@@ -8,6 +8,7 @@ import {
   NInput,
   NSpace,
   NTag,
+  NText,
 } from 'naive-ui'
 import { computed, h, reactive, ref } from 'vue'
 import { testItemApi } from '@/api'
@@ -28,9 +29,14 @@ const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
   second: '2-digit',
 })
 
+const statusOptions = [
+  { label: '启用', value: true },
+  { label: '停用', value: false },
+]
+
 const searchForm = reactive<ListTestItemRequest>({
   name: '',
-  isActive: undefined,
+  isActive: null,
 })
 
 const {
@@ -53,8 +59,8 @@ const formData = reactive<CreateTestItemRequest & { id?: string }>({
   name: '',
   description: '',
   unit: '',
-  minValue: 0,
-  maxValue: 100,
+  minValue: null,
+  maxValue: null,
 })
 
 const formRules: FormRules = {
@@ -75,31 +81,37 @@ const columns: DataTableColumns<TestItemResp> = [
     ellipsis: { tooltip: true },
   },
   {
-    title: '描述',
-    key: 'description',
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: '单位',
-    key: 'unit',
-    width: 100,
-  },
-  {
     title: '最低分',
     key: 'minValue',
-    width: 100,
   },
   {
     title: '最高分',
     key: 'maxValue',
+  },
+  {
+    title: '单位',
+    key: 'unit',
+  },
+  {
+    title: '描述',
+    key: 'description',
     width: 100,
+    ellipsis: { tooltip: true },
+    render: (row) => {
+      return h(NText, {
+        style: {
+          color: 'red',
+          whiteSpace: 'nowrap',
+        },
+      }, () => row.description || '无')
+    },
   },
   {
     title: '状态',
     key: 'status',
     width: 100,
-    render: () => {
-      return h(NTag, { type: 'success', size: 'small' }, () => '启用')
+    render: (row) => {
+      return h(NTag, { type: row.isActive ? 'success' : 'error' }, () => row.isActive ? '启用' : '停用')
     },
   },
   {
@@ -148,8 +160,9 @@ function handleCreate() {
     name: '',
     description: '',
     unit: '',
-    minValue: 0,
-    maxValue: 100,
+    minValue: null,
+    maxValue: null,
+    isActive: null,
   })
   showModal.value = true
 }
@@ -163,6 +176,7 @@ function handleEdit(row: TestItemResp) {
     unit: row.unit,
     minValue: row.minValue,
     maxValue: row.maxValue,
+    isActive: row.isActive,
   })
   showModal.value = true
 }
@@ -245,6 +259,14 @@ function handleDelete(id: string) {
             @keyup.enter="handleSearch"
           />
         </NFormItem>
+        <NFormItem label="状态">
+          <NSelect
+            v-model:value="searchForm.isActive"
+            placeholder="请选择状态"
+            :options="statusOptions"
+            clearable
+          />
+        </NFormItem>
         <NFormItem>
           <NSpace>
             <NButton type="primary" @click="handleSearch">
@@ -293,20 +315,35 @@ function handleDelete(id: string) {
         {
           name: 'unit',
           label: '单位',
-          type: 'input',
-          placeholder: '请输入单位',
+          type: 'select',
+          placeholder: '请选择单位',
+          options: [
+            { label: '厘米', value: '厘米' },
+            { label: '秒', value: '秒' },
+            { label: '千克', value: '千克' },
+            { label: '个', value: '个' },
+            { label: '毫升', value: '毫升' },
+            { label: '分', value: '分' },
+            { label: '米', value: '米' },
+          ],
         },
         {
           name: 'minValue',
           label: '最低分',
           type: 'number',
-          min: 0,
         },
         {
           name: 'maxValue',
           label: '最高分',
           type: 'number',
-          min: 0,
+        },
+        {
+          name: 'isActive',
+          label: '状态',
+          type: 'select',
+          placeholder: '请选择状态',
+          disabled: modalType === 'create',
+          options: statusOptions
         },
       ]"
       @submit="handleSubmit"

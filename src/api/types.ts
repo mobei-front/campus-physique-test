@@ -872,7 +872,7 @@ export interface TestItemResp {
 export interface ListTestItemRequest extends PageRequest {
   name?: string
   code?: string
-  isActive?: number
+  isActive?: boolean | null
 }
 
 /**
