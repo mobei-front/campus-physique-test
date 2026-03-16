@@ -204,7 +204,7 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
       title: '班级',
       fixed: 'left',
       key: 'className',
-      width: 200,
+      width: 170,
     },
   ]
 
@@ -216,7 +216,7 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     width: 100,
     render: (row: StudentTestResult) => {
       const score = row[testItem.id]
-      return score !== undefined && score !== null ? `${score} ${testItem.unit}` : '——'
+      return score !== undefined && score !== null ? `${score} ${testItem.unit}` : '/'
     },
   }))
 
@@ -224,7 +224,7 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
     {
       title: '备注',
       key: 'remarks',
-      // width: 80,
+      width: 80,
       fixed: 'right',
       render: (row: StudentTestResult) => {
         return h(NTag, {
@@ -233,7 +233,7 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
           style: {
             marginRight: '5px',
           },
-        }, () => row.remarks || '-')
+        }, () => row.remarks)
       },
     },
     {
