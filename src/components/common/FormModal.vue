@@ -102,7 +102,7 @@ defineExpose({
         :model="formModel"
         :rules="formRules"
         label-placement="left"
-        label-width="100"
+        label-width="110"
       >
         <NFormItem
           v-for="field in fields"
