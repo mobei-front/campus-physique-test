@@ -283,12 +283,30 @@ const testItemOptions = computed(() => {
   }))
 })
 
+// 监听测试项目变化，更新分数范围
+watch(() => formData.testItemId, (newTestItemId) => {
+  console.log("用户选择的体测项目发生变化", newTestItemId);
+
+  if (newTestItemId) {
+    const testItem = testItemsDetail.value.find(item => item.id === newTestItemId)
+    if (testItem) {
+      // 找到分数字段并更新其 min 和 max 值
+      const scoreField = formFields.value.find(field => field.name === 'score')
+      if (scoreField) {
+        scoreField.min = testItem.minValue
+        scoreField.max = testItem.maxValue
+      }
+    }
+  }
+}, { immediate: true })
+
 const formFields = computed<Array<{
   name: string
   label: string
   type: 'input' | 'textarea' | 'number' | 'select' | 'date' | 'checkbox' | 'radio' | 'switch' | 'text'
   placeholder?: string
   options?: Array<{ label: string, value: any }>
+  onChange?: (newRow: FormData) => void
   min?: number
   max?: number
   step?: number
@@ -319,7 +337,7 @@ const formFields = computed<Array<{
     label: '学期',
     type: 'select',
     placeholder: '请选择学期',
-    options: termOptions.value.length,
+    options: termOptions.value,
   },
   {
     name: 'testItemId',
@@ -327,12 +345,14 @@ const formFields = computed<Array<{
     type: 'select',
     placeholder: '请选择测试项目',
     options: testItemOptions.value,
+    // onChange: (newRow) => {
+    //   newRow
+    // },
   },
   {
     name: 'score',
     label: '分数',
     type: 'number',
-    min: 0,
   },
   {
     name: 'testDate',
@@ -676,16 +696,16 @@ onMounted(async () => {
     <template #header-extra>
       <NSpace>
         <NButton type="primary" @click="handleCreate">
-          新建测试成绩
+          添加测试成绩
         </NButton>
-        <NButton @click="handleExport">
-          导出
+        <NButton @click="handleDownloadTemplate">
+          下载模板
         </NButton>
         <NButton @click="handleImport">
           导入
         </NButton>
-        <NButton @click="handleDownloadTemplate">
-          下载模板
+        <NButton @click="handleExport">
+          导出
         </NButton>
       </NSpace>
     </template>
