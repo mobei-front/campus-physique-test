@@ -107,21 +107,21 @@ export const roleApi = {
    * 设置用户角色
    */
   setUserRoles: (userId: string, data: SetUserRolesRequest): Promise<ApiResponse<void>> => {
-    return http.put<void>(`${BASE_PATH}/users/${userId}`, data)
+    return http.put<void>(`${BASE_PATH}/users/${userId}/roles`, data)
   },
 
   /**
    * 移除用户角色
    */
   removeUserRole: (userId: string, roleId: string): Promise<ApiResponse<void>> => {
-    return http.delete<void>(`${BASE_PATH}/users/${userId}/${roleId}`)
+    return http.delete<void>(`${BASE_PATH}/users/${userId}/roles/${roleId}`)
   },
 
   /**
    * 设置主角色
    */
   setPrimaryRole: (userId: string, roleId: string): Promise<ApiResponse<void>> => {
-    return http.put<void>(`${BASE_PATH}/users/${userId}/${roleId}/primary`)
+    return http.put<void>(`${BASE_PATH}/users/${userId}/roles/${roleId}/primary`)
   },
 
   /**

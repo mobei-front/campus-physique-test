@@ -402,7 +402,7 @@ export interface ListDepartmentRequest extends PageRequest {
 export interface CreateDepartmentRequest {
   name: string
   code: string
-  parentId?: string
+  parentId?: string | null
   sort?: number
   description?: string
   leaderId?: string
@@ -415,7 +415,7 @@ export interface CreateDepartmentRequest {
 export interface UpdateDepartmentRequest {
   name: string
   code: string
-  parentId?: string
+  parentId?: string | null
   sort?: number
   description?: string
   leaderId?: string
@@ -423,10 +423,24 @@ export interface UpdateDepartmentRequest {
 }
 
 /**
+ * 部分更新部门请求
+ */
+export interface PatchDepartmentRequest {
+  name?: string
+  code?: string
+  parentId?: string | null
+  sort?: number
+  description?: string
+  leaderId?: string
+  leaderName?: string
+  status?: number
+}
+
+/**
  * 移动部门请求
  */
 export interface MoveDepartmentRequest {
-  targetParentId?: string
+  targetParentId?: string | null
 }
 
 /**
@@ -489,6 +503,12 @@ export interface CasbinGrouping {
  */
 export interface CasbinPolicyListResp {
   policies: CasbinPolicy[]
+}
+
+/**
+ * Casbin 分组策略列表响应
+ */
+export interface CasbinGroupingListResp {
   groupings: CasbinGrouping[]
 }
 
@@ -526,6 +546,88 @@ export interface RbacRolePermissionRequest {
   departmentId: string
   resource: string
   action: string
+}
+
+export interface CasbinDataPermission {
+  roleCode: string
+  domain: string
+  resource: string
+  action: string
+  scopeType: string
+  selectedDepartments: CasbinDepartment[]
+}
+
+export interface CasbinDataPermissionRequest {
+  roleCode: string
+  departmentId: string
+  resource: string
+  action: string
+  scopeType: string
+  selectedDepartmentIds?: string[]
+}
+
+export interface CasbinResolveDataScopeRequest {
+  userId: string
+  departmentId: string
+  resource: string
+  action: string
+}
+
+export interface CasbinResolveDataScopeResp {
+  userId: string
+  departmentId: string
+  resource: string
+  action: string
+  allowed: boolean
+  includeSelf: boolean
+  scopeTypes: string[]
+  departmentIds: string[]
+  departments: CasbinDepartment[]
+}
+
+export interface CasbinUserRolesResp {
+  userId: string
+  departmentId: string
+  roles: string[]
+}
+
+export interface CasbinUserPermissionsResp {
+  userId: string
+  departmentId: string
+  permissions: CasbinPolicy[]
+}
+
+export interface CasbinRolePermissionsResp {
+  roleCode: string
+  departmentId: string
+  permissions: CasbinPolicy[]
+}
+
+export interface CasbinSuperAdmin {
+  userId: string
+}
+
+export interface CasbinSuperAdminListResp {
+  users: CasbinSuperAdmin[]
+}
+
+export interface CasbinDepartment {
+  id: string
+  name: string
+  code: string
+  isPrimary: boolean
+}
+
+export interface CasbinContextResp {
+  userId: string
+  departmentId: string
+  primaryDepartmentId: string
+  departments: CasbinDepartment[]
+  roles: string[]
+  permissions: CasbinPolicy[]
+  permissionKeys: string[]
+  dataPermissions: CasbinDataPermission[]
+  isSuperAdmin: boolean
 }
 
 /**
@@ -738,12 +840,18 @@ export interface ClassResp {
   id: string
   name: string
   code: string
+  externalId?: string
   departmentId: string
   departmentName: string
   headTeacherId?: string
   headTeacherName: string
+  teacherIds?: string[]
+  teacherNames?: string[]
   studentCount: number
-  testCount: number
+  useStudentStatusNoMapping: boolean
+  allowSync: boolean
+  syncStatus: string
+  conflictReason?: string
   status: number
   createdAt: string
   updatedAt: string
@@ -756,6 +864,7 @@ export interface ListClassRequest extends PageRequest {
   name?: string
   code?: string
   departmentId?: string
+  teacherId?: string
   status?: number
 }
 
@@ -766,7 +875,11 @@ export interface CreateClassRequest {
   name: string
   code: string
   departmentId: string
+  externalId?: string
+  useStudentStatusNoMapping?: boolean
   headTeacherId?: string
+  teacherIds?: string[]
+  allowSync?: boolean
 }
 
 /**
@@ -776,7 +889,12 @@ export interface UpdateClassRequest {
   name: string
   code: string
   departmentId: string
+  externalId?: string
+  useStudentStatusNoMapping?: boolean
   headTeacherId?: string
+  teacherIds?: string[]
+  allowSync?: boolean
+  status?: number
 }
 
 /**
@@ -786,8 +904,49 @@ export interface PatchClassRequest {
   name?: string
   code?: string
   departmentId?: string
+  termId?: string
+  externalId?: string
+  useStudentStatusNoMapping?: boolean
   headTeacherId?: string
+  teacherIds?: string[]
+  allowSync?: boolean
   status?: number
+}
+
+export interface ResolveClassConflictRequest {
+  bridgeName?: string
+  strategy: 'use_local' | 'use_bridge' | 'manual'
+  className?: string
+  departmentId?: string
+  useStudentStatusNoMapping?: boolean
+}
+
+export interface ClassConflictSnapshotResp {
+  className: string
+  departmentName: string
+  departmentCode: string
+  termName: string
+  termCode: string
+  externalId: string
+  useStudentStatusNoMapping: boolean
+}
+
+export interface ClassConflictDetailResp {
+  local: ClassConflictSnapshotResp
+  bridge: ClassConflictSnapshotResp
+}
+
+export interface ConflictResolutionHistoryResp {
+  id: string
+  classId: string
+  strategy: string
+  operatorId?: string
+  operatorName?: string
+  conflictReason: string
+  localSnapshot: Record<string, unknown>
+  bridgeSnapshot: Record<string, unknown>
+  resultSnapshot: Record<string, unknown>
+  createdAt: string
 }
 
 // ==================== 学期管理相关类型 ====================
@@ -802,6 +961,10 @@ export interface TermResp {
   startDate: string
   endDate: string
   status: number
+  isCurrent: boolean
+  allowSync: boolean
+  syncStatus: string
+  lastSyncedAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -825,6 +988,7 @@ export interface CreateTermRequest {
   code: string
   startDate: string
   endDate: string
+  allowSync?: boolean
 }
 
 /**
@@ -835,6 +999,8 @@ export interface UpdateTermRequest {
   code: string
   startDate: string
   endDate: string
+  allowSync?: boolean
+  status?: number
 }
 
 /**
@@ -845,6 +1011,8 @@ export interface PatchTermRequest {
   code?: string
   startDate?: string
   endDate?: string
+  allowSync?: boolean
+  isCurrent?: boolean
   status?: number
 }
 
@@ -858,11 +1026,14 @@ export interface TestItemResp {
   name: string
   code: string
   description: string
+  scoreFormatType: 'number' | 'decimal' | 'range' | 'time_format'
   unit: string
-  minValue?: number
-  maxValue?: number
-  dataType?: number
+  minValue: number
+  maxValue: number
+  decimalPlaces: number
+  genderLimit: 'all' | 'male' | 'female'
   isActive: boolean
+  isPreset: boolean
   createdAt: string
   updatedAt: string
 }
@@ -873,7 +1044,7 @@ export interface TestItemResp {
 export interface ListTestItemRequest extends PageRequest {
   name?: string
   code?: string
-  isActive?: boolean | null
+  isActive?: boolean
 }
 
 /**
@@ -881,10 +1052,15 @@ export interface ListTestItemRequest extends PageRequest {
  */
 export interface CreateTestItemRequest {
   name: string
+  code: string
   description?: string
+  scoreFormatType: 'number' | 'decimal' | 'range' | 'time_format'
   unit: string
-  minValue?: number | null
-  maxValue?: number | null
+  minValue: number
+  maxValue: number
+  decimalPlaces: number
+  genderLimit: 'all' | 'male' | 'female'
+  isActive: boolean
 }
 
 /**
@@ -894,9 +1070,13 @@ export interface UpdateTestItemRequest {
   name: string
   code: string
   description?: string
+  scoreFormatType: 'number' | 'decimal' | 'range' | 'time_format'
   unit: string
-  minScore?: number
-  maxScore?: number
+  minValue: number
+  maxValue: number
+  decimalPlaces: number
+  genderLimit: 'all' | 'male' | 'female'
+  isActive: boolean
 }
 
 /**
@@ -906,10 +1086,13 @@ export interface PatchTestItemRequest {
   name?: string
   code?: string
   description?: string
+  scoreFormatType?: 'number' | 'decimal' | 'range' | 'time_format'
   unit?: string
-  minScore?: number
-  maxScore?: number
-  status?: number
+  minValue?: number
+  maxValue?: number
+  decimalPlaces?: number
+  genderLimit?: 'all' | 'male' | 'female'
+  isActive?: boolean
 }
 
 // ==================== 测试结果相关类型 ====================
@@ -920,16 +1103,21 @@ export interface PatchTestItemRequest {
 export interface TestResultResp {
   id: string
   studentId: string
+  studentNo: string
+  originalStudentNo: string
   studentName: string
   gender: string
   classId: string
   className: string
-  testItemId: string
   termId: string
   termName: string
-  score: number
-  remarks?: string
+  testItemId: string
+  testItemName: string
+  score?: number
+  scoreValue: string
+  scoreFormatType?: 'number' | 'decimal' | 'range' | 'time_format'
   unit: string
+  remark?: string
   testDate: string
   testerId?: string
   testerName: string
@@ -941,41 +1129,56 @@ export interface TestResultResp {
  * 测试结果列表请求参数
  */
 export interface ListTestResultRequest extends PageRequest {
-  studentId?: string | null
-  studentName?: string | null
-  classId?: string | null
-  termId?: string | null
-  testItemId?: string | null
-  testDate?: string | null
-  testerId?: string | null
+  studentId?: string
+  studentName?: string
+  classId?: string
+  termId?: string
+  testItemId?: string
+  testDate?: string
+  testerId?: string
 }
 
 /**
  * 创建测试结果请求
  */
 export interface CreateTestResultRequest {
-  studentId: string | null
-  studentName: string | null
-  classId: string | null
-  termId: string | null
-  testItemId: string | null
-  score: number | null
-  testDate: string | null
-  testerId?: string | null
+  studentId: string
+  classId: string
+  termId: string
+  testItemId: string
+  score: string | number
+  testDate: string
+  remark?: string
 }
 
 /**
  * 更新测试结果请求
  */
 export interface UpdateTestResultRequest {
-  studentId: string | null
-  studentName: string | null
-  classId: string | null
-  termId: string | null
-  testItemId: string | null
-  score: number | null
-  testDate: string | null
-  testerId?: string | null
+  studentId: string
+  classId: string
+  termId: string
+  testItemId: string
+  score: string | number
+  testDate: string
+  remark?: string
+}
+
+export interface MatrixScoreItemRequest {
+  testItemId: string
+  score: string | number
+}
+
+export interface MatrixScoreRowRequest {
+  studentId: string
+  scores: MatrixScoreItemRequest[]
+}
+
+export interface UpsertMatrixTestResultRequest {
+  termId: string
+  classId: string
+  testDate: string
+  rows: MatrixScoreRowRequest[]
 }
 
 /**
@@ -1005,10 +1208,132 @@ export interface TestResultStatisticsResp {
   lowest: number
   passRate: number
   totalCount: number
-  data: Array<{
+  data?: Array<{
     score: number
     count: number
   }>
+}
+
+// ==================== 学生相关类型 ====================
+
+export interface StudentResp {
+  id: string
+  userId?: string
+  studentId: string
+  studentNo: string
+  studentStatusNo?: string
+  studentStatusConfirmed: boolean
+  studentName: string
+  classId: string
+  className: string
+  useStudentStatusNoMapping: boolean
+  gender: string
+  phone: string
+  email: string
+  identityCode: string
+  status: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ListStudentRequest extends PageRequest {
+  classId?: string
+  termId?: string
+  status?: number
+  keyword?: string
+  missingStatusNo?: boolean
+}
+
+export interface CreateStudentRequest {
+  studentNo: string
+  studentStatusNo?: string
+  studentName: string
+  classId: string
+  gender: '男' | '女' | 'male' | 'female'
+  phone?: string
+  email?: string
+  identityCode?: string
+  status?: number
+  studentStatusConfirmed?: boolean
+}
+
+export interface UpdateStudentRequest extends CreateStudentRequest {}
+
+export interface PatchStudentRequest {
+  studentNo?: string
+  studentStatusNo?: string
+  studentName?: string
+  classId?: string
+  gender?: '男' | '女' | 'male' | 'female'
+  phone?: string
+  email?: string
+  identityCode?: string
+  status?: number
+  studentStatusConfirmed?: boolean
+}
+
+export interface UpdateCurrentStudentRequest {
+  studentName?: string
+  studentStatusNo?: string
+  phone?: string
+  email?: string
+}
+
+export interface StudentStatusNoMappingSummaryResp {
+  classId?: string
+  className?: string
+  missingCount: number
+}
+
+// ==================== 同步中心相关类型 ====================
+
+export interface SyncOverviewResp {
+  bridgeNames: string[]
+  syncEnabled: boolean
+  syncIntervalMinutes: number
+  syncBridgeName: string
+  syncActions: string[]
+  bridgeOrganizationCount: number
+  bridgeTermCount: number
+  bridgeClassCount: number
+  bridgeStudentCount: number
+  bridgeTeacherCount: number
+  bridgeCourseCount: number
+  localDepartmentCount: number
+  localExternalClassCount: number
+  localStudentCount: number
+  localTeacherUserCount: number
+}
+
+export interface SyncResultResp {
+  action: string
+  success: boolean
+  message: string
+  createdCount: number
+  updatedCount: number
+  assignedCount: number
+  skippedCount: number
+  processedCount: number
+  warnings?: string[]
+}
+
+export interface SyncBatchResp {
+  id: string
+  action: string
+  triggerMode: string
+  bridgeName: string
+  status: string
+  title: string
+  message: string
+  userId?: string
+  userName?: string
+  createdCount: number
+  updatedCount: number
+  assignedCount: number
+  skippedCount: number
+  processedCount: number
+  extra?: Record<string, unknown>
+  createdAt: string
 }
 
 // ==================== 请求配置类型 ====================

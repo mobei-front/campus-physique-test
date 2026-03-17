@@ -12,6 +12,7 @@ import type {
   TestResultStatisticsRequest,
   TestResultStatisticsResp,
   UpdateTestResultRequest,
+  UpsertMatrixTestResultRequest,
 } from './types'
 import { http } from './request'
 
@@ -67,6 +68,22 @@ export const testResultApi = {
     return http.post<void>(`${BASE_PATH}/batch`, data)
   },
 
+  matrixUpsert: (data: UpsertMatrixTestResultRequest): Promise<ApiResponse<{
+    created: number
+    updated: number
+    errors: Array<{ row: number, column: string, message: string }>
+  }>> => {
+    return http.post(`${BASE_PATH}/matrix-upsert`, data)
+  },
+
+  matrixImport: (formData: FormData, params: { classId: string, termId: string, testDate: string }): Promise<ApiResponse<{
+    created: number
+    updated: number
+    errors: Array<{ row: number, column: string, message: string }>
+  }>> => {
+    return http.post(`${BASE_PATH}/matrix-import`, formData, { params })
+  },
+
   /**
    * 获取测试结果统计
    */
@@ -87,12 +104,12 @@ export const testResultApi = {
   import: (formData: FormData): Promise<ApiResponse<{
     success: number
     failed: number
-    errors: string[]
+    errors: Array<{ row: number, column: string, message: string }>
   }>> => {
     return http.post<{
       success: number
       failed: number
-      errors: string[]
+      errors: Array<{ row: number, column: string, message: string }>
     }>(`${BASE_PATH}/import`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
@@ -105,5 +122,9 @@ export const testResultApi = {
    */
   downloadTemplate: (classId?: string): Promise<Blob> => {
     return http.getBlob(`${BASE_PATH}/import-template`, { params: { classId } })
+  },
+
+  downloadMatrixTemplate: (params: { classId: string, termId: string }): Promise<Blob> => {
+    return http.getBlob(`${BASE_PATH}/matrix-template`, { params })
   },
 }

@@ -19,6 +19,7 @@ import { ApiErrorCode } from './types'
 const TOKEN_KEY = 'accessToken'
 const REFRESH_TOKEN_KEY = 'refreshToken'
 const USER_KEY = 'userInfo'
+const CURRENT_DEPARTMENT_KEY = 'currentDepartmentId'
 
 /**
  * Token 管理器
@@ -49,6 +50,7 @@ export const tokenManager = {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(REFRESH_TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
+    localStorage.removeItem(CURRENT_DEPARTMENT_KEY)
   },
 
   getUser: (): unknown | null => {
@@ -66,6 +68,18 @@ export const tokenManager = {
 
   setUser: (user: unknown): void => {
     localStorage.setItem(USER_KEY, JSON.stringify(user))
+  },
+
+  getDepartmentId: (): string | null => {
+    return localStorage.getItem(CURRENT_DEPARTMENT_KEY)
+  },
+
+  setDepartmentId: (departmentId: string): void => {
+    localStorage.setItem(CURRENT_DEPARTMENT_KEY, departmentId)
+  },
+
+  clearDepartmentId: (): void => {
+    localStorage.removeItem(CURRENT_DEPARTMENT_KEY)
   },
 }
 
@@ -149,6 +163,20 @@ function createApiError(code: number, message: string, requestId: string, data?:
   return error
 }
 
+type RawApiResponse<T> = Omit<ApiResponse<T>, 'requestId'> & {
+  requestId?: string
+  request_id?: string
+}
+
+function normalizeApiResponse<T>(response: RawApiResponse<T>, fallbackRequestId = ''): ApiResponse<T> {
+  return {
+    code: response.code,
+    message: response.message,
+    data: response.data,
+    requestId: response.requestId || response.request_id || fallbackRequestId,
+  }
+}
+
 /**
  * 超时控制器
  */
@@ -195,7 +223,8 @@ async function tryRefreshToken(): Promise<string | null> {
       return null
     }
 
-    const result: ApiResponse<LoginResp> = await response.json()
+    const rawResult = await response.json() as RawApiResponse<LoginResp>
+    const result = normalizeApiResponse(rawResult, response.headers.get('X-Request-Id') || '')
 
     if (result.code === ApiErrorCode.SUCCESS && result.data) {
       tokenManager.setTokens(result.data.accessToken, result.data.refreshToken)
@@ -230,8 +259,10 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
   // 构建请求头
   const headers = new Headers(customHeaders as HeadersInit)
 
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+
   // 设置 Content-Type
-  if (body && !headers.has('Content-Type')) {
+  if (body && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -240,6 +271,13 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
     const token = tokenManager.getAccessToken()
     if (token) {
       headers.set('Authorization', `Bearer ${token}`)
+    }
+  }
+
+  if (!headers.has('X-Department-ID')) {
+    const departmentId = tokenManager.getDepartmentId()
+    if (departmentId) {
+      headers.set('X-Department-ID', departmentId)
     }
   }
 
@@ -253,7 +291,11 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
     const response = await fetch(url, {
       ...restConfig,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body
+        ? isFormData
+          ? body
+          : JSON.stringify(body)
+        : undefined,
       signal: controller.signal,
     })
 
@@ -273,7 +315,11 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
           const retryResponse = await fetch(url, {
             ...restConfig,
             headers,
-            body: body ? JSON.stringify(body) : undefined,
+            body: body
+              ? isFormData
+                ? body
+                : JSON.stringify(body)
+              : undefined,
           })
           if (responseType === 'json') {
             return handleResponse<T>(retryResponse)
@@ -301,7 +347,11 @@ async function request<T>(path: string, config: RequestConfig = {}): Promise<Api
               const retryResponse = await fetch(url, {
                 ...restConfig,
                 headers,
-                body: body ? JSON.stringify(body) : undefined,
+                body: body
+                  ? isFormData
+                    ? body
+                    : JSON.stringify(body)
+                  : undefined,
               })
               if (responseType === 'json') {
                 resolve(handleResponse<T>(retryResponse))
@@ -372,7 +422,8 @@ async function handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
   // 尝试解析 JSON
   let data: ApiResponse<T>
   try {
-    data = await response.json()
+    const rawData = await response.json() as RawApiResponse<T>
+    data = normalizeApiResponse(rawData, requestId)
   }
   catch {
     const error = createApiError(ApiErrorCode.INTERNAL_ERROR, '响应格式错误', requestId)

@@ -74,16 +74,10 @@ async function handleLogin() {
     loading.value = false
   }
 }
-
-function handleKeydown(e: KeyboardEvent) {
-  if (e.key === 'Enter' && isFormValid.value && !loading.value) {
-    handleLogin()
-  }
-}
 </script>
 
 <template>
-  <div flex flex-col gap-4 @keydown="handleKeydown">
+  <form class="login-form-stack" @submit.prevent="handleLogin">
     <NForm ref="formRef" :model="formData" :rules="formRules" label-placement="top" label-width="70">
       <NFormItem path="userName" label="用户名">
         <NInput
@@ -92,6 +86,7 @@ function handleKeydown(e: KeyboardEvent) {
           autocomplete="username"
           :disabled="loading"
           clearable
+          autofocus
         />
       </NFormItem>
       <NFormItem path="password" label="密码">
@@ -107,23 +102,46 @@ function handleKeydown(e: KeyboardEvent) {
       </NFormItem>
     </NForm>
 
-    <div flex items-center justify-between>
+    <div class="login-form-meta">
       <NCheckbox v-model:checked="formData.rememberMe" :disabled="loading">
         记住我
       </NCheckbox>
-      <NButton text type="primary" size="small">
-        忘记密码？
-      </NButton>
+      <p class="login-support-copy">
+        忘记密码请联系管理员重置。
+      </p>
     </div>
 
     <NButton
       type="primary"
       block
+      attr-type="submit"
       :loading="loading"
       :disabled="!isFormValid"
-      @click="handleLogin"
     >
       登录
     </NButton>
-  </div>
+  </form>
 </template>
+
+<style scoped>
+.login-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login-form-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-support-copy {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>

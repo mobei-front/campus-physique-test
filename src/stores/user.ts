@@ -6,6 +6,8 @@ import type { ChangePasswordRequest, LoginRequest, RegisterRequest, UpdateUserRe
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { authApi, profileApi, tokenManager } from '@/api'
+import { usePermissionStore } from './permission'
+import { useStudentStore } from './student'
 
 export interface UserState {
   user: UserResp | null
@@ -119,6 +121,9 @@ export const useUserStore = defineStore('user', () => {
    * 用户登出
    */
   async function logout(): Promise<void> {
+    const permissionStore = usePermissionStore()
+    const studentStore = useStudentStore()
+
     try {
       await authApi.logout()
     }
@@ -131,6 +136,9 @@ export const useUserStore = defineStore('user', () => {
       refreshToken.value = null
       user.value = null
       error.value = null
+      permissionStore.clearContext()
+      permissionStore.clearPermissions()
+      studentStore.clear()
 
       // 清除本地存储
       tokenManager.clearTokens()
@@ -290,14 +298,8 @@ export const useUserStore = defineStore('user', () => {
       return
 
     try {
-      const { usePermission } = await import('@/composables/usePermission')
-      const permission = usePermission()
-
-      await Promise.all([
-        permission.checkSuperAdmin(),
-        permission.fetchUserPermissions(),
-        permission.fetchUserRoles(),
-      ])
+      const permissionStore = usePermissionStore()
+      await permissionStore.initialize()
     }
     catch (error) {
       console.error('初始化权限失败:', error)

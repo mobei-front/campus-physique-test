@@ -93,17 +93,11 @@ async function handleRegister() {
     loading.value = false
   }
 }
-
-function handleKeydown(e: KeyboardEvent) {
-  if (e.key === 'Enter' && isFormValid.value && !loading.value) {
-    handleRegister()
-  }
-}
 </script>
 
 <template>
-  <div flex flex-col gap-4 @keydown="handleKeydown">
-    <NForm ref="formRef" :model="formData" :rules="formRules" label-placement="left" label-width="70">
+  <form class="register-form-stack" @submit.prevent="handleRegister">
+    <NForm ref="formRef" :model="formData" :rules="formRules" label-placement="top">
       <NFormItem path="userName" label="用户名">
         <NInput
           v-model:value="formData.userName"
@@ -157,18 +151,31 @@ function handleKeydown(e: KeyboardEvent) {
     <NButton
       type="primary"
       block
+      attr-type="submit"
       :loading="loading"
       :disabled="!isFormValid"
-      @click="handleRegister"
     >
       注册
     </NButton>
 
-    <div text-sm text-center>
+    <div class="register-form-footer">
       <span text-gray-500>已有账号？</span>
       <NButton text type="primary" size="small" @click="emit('switchToLogin')">
         立即登录
       </NButton>
     </div>
-  </div>
+  </form>
 </template>
+
+<style scoped>
+.register-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.register-form-footer {
+  font-size: 13px;
+  text-align: center;
+}
+</style>

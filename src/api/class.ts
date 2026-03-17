@@ -4,12 +4,15 @@
 
 import type {
   ApiResponse,
+  ClassConflictDetailResp,
   ClassResp,
+  ConflictResolutionHistoryResp,
   CreateClassRequest,
   ListClassRequest,
   OptionResp,
   PageData,
   PatchClassRequest,
+  ResolveClassConflictRequest,
   UpdateClassRequest,
 } from './types'
 import { http } from './request'
@@ -29,6 +32,14 @@ export const classApi = {
    */
   get: (id: string): Promise<ApiResponse<ClassResp>> => {
     return http.get<ClassResp>(`${BASE_PATH}/${id}`)
+  },
+
+  conflictDetail: (id: string, bridgeName?: string): Promise<ApiResponse<ClassConflictDetailResp>> => {
+    return http.get<ClassConflictDetailResp>(`${BASE_PATH}/${id}/conflict-detail`, { params: { bridgeName } })
+  },
+
+  conflictHistory: (id: string, params?: { page?: number, pageSize?: number }): Promise<ApiResponse<PageData<ConflictResolutionHistoryResp>>> => {
+    return http.get<PageData<ConflictResolutionHistoryResp>>(`${BASE_PATH}/${id}/conflict-history`, { params })
   },
 
   /**
@@ -52,6 +63,10 @@ export const classApi = {
     return http.patch<ClassResp>(`${BASE_PATH}/${id}`, data)
   },
 
+  resolveConflict: (id: string, data: ResolveClassConflictRequest): Promise<ApiResponse<ClassResp>> => {
+    return http.post<ClassResp>(`${BASE_PATH}/${id}/resolve-conflict`, data)
+  },
+
   /**
    * 删除班级
    */
@@ -69,7 +84,7 @@ export const classApi = {
   /**
    * 获取班级下拉列表
    */
-  getOptions: (): Promise<ApiResponse<Array<OptionResp>>> => {
-    return http.get<Array<OptionResp>>(`${BASE_PATH}/options`)
+  getOptions: (params?: Partial<ListClassRequest>): Promise<ApiResponse<Array<OptionResp>>> => {
+    return http.get<Array<OptionResp>>(`${BASE_PATH}/options`, { params })
   },
 }

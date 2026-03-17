@@ -13,6 +13,7 @@ import type {
   ListDepartmentRequest,
   MoveDepartmentRequest,
   PageData,
+  PatchDepartmentRequest,
   SetUserDepartmentsRequest,
   UpdateDepartmentRequest,
 } from './types'
@@ -59,7 +60,7 @@ export const departmentApi = {
   /**
    * 部分更新部门
    */
-  patch: (id: string, data: Partial<UpdateDepartmentRequest>): Promise<ApiResponse<DepartmentResp>> => {
+  patch: (id: string, data: PatchDepartmentRequest): Promise<ApiResponse<DepartmentResp>> => {
     return http.patch<DepartmentResp>(`${BASE_PATH}/${id}`, data)
   },
 
@@ -111,21 +112,21 @@ export const departmentApi = {
    * 设置用户部门
    */
   setUserDepartments: (userId: string, data: SetUserDepartmentsRequest): Promise<ApiResponse<void>> => {
-    return http.put<void>(`${BASE_PATH}/users/${userId}`, data)
+    return http.put<void>(`${BASE_PATH}/users/${userId}/departments`, data)
   },
 
   /**
    * 从部门移除用户
    */
   removeUser: (userId: string, departmentId: string): Promise<ApiResponse<void>> => {
-    return http.delete<void>(`${BASE_PATH}/users/${userId}/${departmentId}`)
+    return http.delete<void>(`${BASE_PATH}/users/${userId}/departments/${departmentId}`)
   },
 
   /**
    * 设置主部门
    */
   setPrimaryDepartment: (userId: string, departmentId: string): Promise<ApiResponse<void>> => {
-    return http.put<void>(`${BASE_PATH}/users/${userId}/${departmentId}/primary`)
+    return http.put<void>(`${BASE_PATH}/users/${userId}/departments/${departmentId}/primary`)
   },
 
   /**

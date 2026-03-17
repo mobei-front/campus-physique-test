@@ -26,12 +26,14 @@ export interface FormField {
   type: 'input' | 'textarea' | 'number' | 'select' | 'date' | 'checkbox' | 'radio' | 'switch' | 'text'
   placeholder?: string
   options?: Array<{ label: string, value: any }>
+  multiple?: boolean
   rows?: number
   min?: number
   max?: number
   step?: number
   disabled?: boolean
   default?: any
+  span?: 1 | 2
 }
 
 const props = defineProps<{
@@ -69,6 +71,34 @@ function handleCancel() {
   showValue.value = false
 }
 
+function isWideField(field: FormField) {
+  return field.span === 2 || field.type === 'textarea' || field.type === 'text'
+}
+
+function normalizeDateValue(value: unknown): string | undefined {
+  if (!value) {
+    return undefined
+  }
+
+  if (typeof value === 'string') {
+    return value
+  }
+
+  if (typeof value === 'number') {
+    return new Date(value).toISOString().slice(0, 10)
+  }
+
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10)
+  }
+
+  return undefined
+}
+
+function handleDateUpdate(fieldName: string, value: string | null) {
+  props.formModel[fieldName] = value || null
+}
+
 async function handleSubmit() {
   if (!formRef.value)
     return null
@@ -94,105 +124,116 @@ defineExpose({
     v-model:show="showValue"
     :title="title"
     preset="card"
-    style="width: 500px"
+    class="form-modal-shell"
   >
-    <NSpin :show="loading">
-      <NForm
-        ref="formRef"
-        :model="formModel"
-        :rules="formRules"
-        label-placement="left"
-        label-width="110"
-      >
-        <NFormItem
-          v-for="field in fields"
-          :key="field.name"
-          :label="field.label"
-          :path="field.name"
+    <div class="form-modal-body">
+      <NSpin :show="loading">
+        <NForm
+          ref="formRef"
+          :model="formModel"
+          :rules="formRules"
+          label-placement="top"
+          class="form-modal-grid"
         >
-          <template v-if="field.type === 'input'">
-            <NInput
-              v-model:value="formModel[field.name]"
-              :placeholder="field.placeholder"
-              :disabled="field.disabled"
-            />
-          </template>
-          <template v-else-if="field.type === 'textarea'">
-            <NInput
-              v-model:value="formModel[field.name]"
-              type="textarea"
-              :placeholder="field.placeholder"
-              :disabled="field.disabled"
-              :rows="field.rows || 3"
-            />
-          </template>
-          <template v-else-if="field.type === 'number'">
-            <NInputNumber
-              v-model:value="formModel[field.name]"
-              :min="field.min"
-              :max="field.max"
-              :step="field.step"
-              :disabled="field.disabled"
-            />
-          </template>
-          <template v-else-if="field.type === 'select'">
-            <NSelect
-              v-model:value="formModel[field.name]"
-              :options="field.options"
-              :placeholder="field.placeholder"
-              :disabled="field.disabled"
-            />
-          </template>
-          <template v-else-if="field.type === 'date'">
-            <NDatePicker
-              v-model:formatted-value="formModel[field.name]"
-              value-format="yyyy-MM-dd"
-              :type="field.type"
-              :placeholder="field.placeholder"
-              :disabled="field.disabled"
-            />
-          </template>
-          <template v-else-if="field.type === 'checkbox'">
-            <NCheckbox
-              v-model:value="formModel[field.name]"
-              :disabled="field.disabled"
-            />
-          </template>
-          <template v-else-if="field.type === 'radio'">
-            <NRadioGroup
-              v-model:value="formModel[field.name]"
-              :disabled="field.disabled || false"
-            >
-              <NRadio
-                v-for="option in field.options"
-                :key="option.value"
-                :value="option.value"
+          <NFormItem
+            v-for="field in fields"
+            :key="field.name"
+            :label="field.label"
+            :path="field.name"
+            :class="{ 'form-modal-span-2': isWideField(field) }"
+          >
+            <template v-if="field.type === 'input'">
+              <NInput
+                v-model:value="formModel[field.name]"
+                :placeholder="field.placeholder"
+                :disabled="field.disabled"
+                clearable
+              />
+            </template>
+            <template v-else-if="field.type === 'textarea'">
+              <NInput
+                v-model:value="formModel[field.name]"
+                type="textarea"
+                :placeholder="field.placeholder"
+                :disabled="field.disabled"
+                :rows="field.rows || 4"
+              />
+            </template>
+            <template v-else-if="field.type === 'number'">
+              <NInputNumber
+                v-model:value="formModel[field.name]"
+                :min="field.min"
+                :max="field.max"
+                :step="field.step"
+                :disabled="field.disabled"
+                class="w-full"
+              />
+            </template>
+            <template v-else-if="field.type === 'select'">
+              <NSelect
+                v-model:value="formModel[field.name]"
+                :options="field.options"
+                :multiple="field.multiple"
+                :placeholder="field.placeholder"
+                :disabled="field.disabled"
+                clearable
+              />
+            </template>
+            <template v-else-if="field.type === 'date'">
+              <NDatePicker
+                :formatted-value="normalizeDateValue(formModel[field.name])"
+                value-format="yyyy-MM-dd"
+                type="date"
+                :placeholder="field.placeholder"
+                :disabled="field.disabled"
+                clearable
+                class="w-full"
+                @update:formatted-value="value => handleDateUpdate(field.name, value)"
+              />
+            </template>
+            <template v-else-if="field.type === 'checkbox'">
+              <NCheckbox
+                v-model:checked="formModel[field.name]"
+                :disabled="field.disabled"
+              />
+            </template>
+            <template v-else-if="field.type === 'radio'">
+              <NRadioGroup
+                v-model:value="formModel[field.name]"
+                :disabled="field.disabled || false"
               >
-                {{ option.label }}
-              </NRadio>
-            </NRadioGroup>
-          </template>
-          <template v-else-if="field.type === 'switch'">
-            <NSwitch
-              v-model:value="formModel[field.name]"
-              :disabled="field.disabled"
-            />
-          </template>
-          <template v-else-if="field.type === 'text'">
-            <NText>{{ formModel[field.name] || '' }}</NText>
-          </template>
-          <template v-else>
-            <NInput
-              v-model:value="formModel[field.name]"
-              :placeholder="field.placeholder"
-              :disabled="field.disabled"
-            />
-          </template>
-        </NFormItem>
-      </NForm>
-    </NSpin>
+                <NRadio
+                  v-for="option in field.options"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </NRadio>
+              </NRadioGroup>
+            </template>
+            <template v-else-if="field.type === 'switch'">
+              <NSwitch
+                v-model:value="formModel[field.name]"
+                :disabled="field.disabled"
+              />
+            </template>
+            <template v-else-if="field.type === 'text'">
+              <NText>{{ formModel[field.name] || '' }}</NText>
+            </template>
+            <template v-else>
+              <NInput
+                v-model:value="formModel[field.name]"
+                :placeholder="field.placeholder"
+                :disabled="field.disabled"
+                clearable
+              />
+            </template>
+          </NFormItem>
+        </NForm>
+      </NSpin>
+    </div>
     <template #footer>
-      <NSpace justify="end">
+      <NSpace justify="end" class="form-modal-footer">
         <NButton @click="handleCancel">
           取消
         </NButton>

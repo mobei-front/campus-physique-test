@@ -28,4 +28,4 @@ declare module 'vue-router' {
   }
 }
 
-export const WHITE_LIST = ['/auth/login', '/auth/casLogin', '/auth/register', '/404']
+export const WHITE_LIST = ['/auth/login', '/auth/casLogin', '/auth/register', '/403', '/404']

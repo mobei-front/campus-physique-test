@@ -22,6 +22,7 @@ export const pcProtectedRoutes: RouteRecordRaw[] = [
       icon: 'i-carbon-calendar',
       breadcrumb: true,
       closable: true,
+      permissions: ['term:read'],
     },
   },
   {
@@ -33,6 +34,7 @@ export const pcProtectedRoutes: RouteRecordRaw[] = [
       icon: 'i-carbon-document',
       breadcrumb: true,
       closable: true,
+      permissions: ['test-record:read'],
     },
   },
   {
@@ -42,6 +44,18 @@ export const pcProtectedRoutes: RouteRecordRaw[] = [
     meta: {
       title: '测试项目',
       icon: 'i-carbon-task',
+      breadcrumb: true,
+      closable: true,
+      permissions: ['test-item:read'],
+    },
+  },
+  {
+    path: 'profile',
+    name: 'PcProfile',
+    component: () => import('@/views/pc/Profile.vue'),
+    meta: {
+      title: '个人档案',
+      icon: 'i-carbon-user',
       breadcrumb: true,
       closable: true,
     },
@@ -55,6 +69,31 @@ export const pcProtectedRoutes: RouteRecordRaw[] = [
       icon: 'i-carbon-group',
       breadcrumb: true,
       closable: true,
+      permissions: ['class:read'],
+    },
+  },
+  {
+    path: 'student',
+    name: 'PcStudent',
+    component: () => import('@/views/pc/system/Student.vue'),
+    meta: {
+      title: '学生管理',
+      icon: 'i-carbon-user',
+      breadcrumb: true,
+      closable: true,
+      permissions: ['user:read'],
+    },
+  },
+  {
+    path: 'teacher',
+    name: 'PcTeacher',
+    component: () => import('@/views/pc/Teacher.vue'),
+    meta: {
+      title: '教师管理',
+      icon: 'i-carbon-user-avatar',
+      breadcrumb: true,
+      closable: true,
+      permissions: ['user:read'],
     },
   },
 ]
@@ -70,6 +109,26 @@ export const pcSystemRoutes: RouteRecordRaw[] = [
       breadcrumb: true,
     },
     children: [
+      {
+        path: 'sync-center',
+        name: 'PcSystemSyncCenter',
+        component: () => import('@/views/pc/system/SyncCenter.vue'),
+        meta: {
+          title: '同步中心',
+          icon: 'i-carbon-data-refinery',
+          breadcrumb: true,
+          closable: true,
+          permissions: ['term:update', 'class:update', 'department:update', 'user:update'],
+        },
+      },
+      {
+        path: 'student',
+        redirect: '/pc/student',
+        meta: {
+          title: '学生管理',
+          hidden: true,
+        },
+      },
       {
         path: 'user',
         name: 'PcSystemUser',
@@ -118,6 +177,18 @@ export const pcSystemRoutes: RouteRecordRaw[] = [
           permissions: ['audit-log:read'],
         },
       },
+      {
+        path: 'casbin',
+        name: 'PcSystemCasbin',
+        component: () => import('@/views/pc/system/Casbin.vue'),
+        meta: {
+          title: '权限策略',
+          icon: 'i-carbon-security',
+          breadcrumb: true,
+          closable: true,
+          permissions: ['casbin:read', 'casbin:write'],
+        },
+      },
     ],
   },
 ]
@@ -141,6 +212,7 @@ export const mobileProtectedRoutes: RouteRecordRaw[] = [
       title: '学期管理',
       icon: 'i-carbon-calendar',
       requiresAuth: true,
+      permissions: ['term:read'],
     },
   },
   {
@@ -151,6 +223,7 @@ export const mobileProtectedRoutes: RouteRecordRaw[] = [
       title: '测试成绩',
       icon: 'i-carbon-document',
       requiresAuth: true,
+      permissions: ['test-record:read'],
     },
   },
   {
@@ -161,6 +234,7 @@ export const mobileProtectedRoutes: RouteRecordRaw[] = [
       title: '测试项目',
       icon: 'i-carbon-task',
       requiresAuth: true,
+      permissions: ['test-item:read'],
     },
   },
   {
@@ -171,6 +245,7 @@ export const mobileProtectedRoutes: RouteRecordRaw[] = [
       title: '班级管理',
       icon: 'i-carbon-group',
       requiresAuth: true,
+      permissions: ['class:read'],
     },
   },
   {

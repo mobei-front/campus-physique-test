@@ -2,6 +2,8 @@ import type { Router } from 'vue-router'
 import { useBreakpoints } from '@vueuse/core'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
+import { usePermissionStore } from '@/stores/permission'
+import { useStudentStore } from '@/stores/student'
 import { useUserStore } from '@/stores/user'
 import routes from './routes'
 import { WHITE_LIST } from './types'
@@ -45,6 +47,8 @@ function setupLoadingGuards(router: Router): void {
 function setupAuthGuards(router: Router): void {
   router.beforeEach(async (to, from, next) => {
     const userStore = useUserStore()
+    const permissionStore = usePermissionStore()
+    const studentStore = useStudentStore()
 
     const isAuthenticated = userStore.isLoggedIn
     const requiresAuth = to.meta.requiresAuth !== false
@@ -91,19 +95,25 @@ function setupAuthGuards(router: Router): void {
           return
         }
 
-        // 初始化权限
+        await userStore.initializePermissions()
+      }
+      else if (!permissionStore.initialized && !isWhiteList) {
         await userStore.initializePermissions()
       }
 
+      const forceProfilePath = isMobileDevice() ? '/mobile/profile' : '/pc/profile'
+      if (userStore.userRole === 'student' && !isWhiteList) {
+        await studentStore.fetchCurrent()
+        if (studentStore.requiresStatusNoCompletion && to.path !== forceProfilePath) {
+          next({ path: forceProfilePath, query: { forceStatusNo: '1' } })
+          return
+        }
+      }
+
       // 权限检查
-      if (to.meta.permission && !isWhiteList) {
-        const { usePermission } = await import('@/composables/usePermission')
-        const permission = usePermission()
-
-        const { resource, action } = to.meta.permission as { resource: string, action: string }
-        const hasPermission = permission.hasPermission(resource, action)
-
-        if (!hasPermission) {
+      if (to.meta.permissions && !isWhiteList) {
+        const routePermissions = to.meta.permissions as string[]
+        if (!permissionStore.hasAnyPermissionCodes(routePermissions)) {
           next({ path: '/403' })
           return
         }

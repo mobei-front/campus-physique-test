@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
-import { computed, ref } from 'vue'
-import { casbinApi } from '@/api'
-import { useUserStore } from '@/stores'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
+import { usePermissionStore } from '@/stores'
 
 export interface Permission {
   resource: string
@@ -10,6 +10,7 @@ export interface Permission {
 
 export interface UsePermissionReturn {
   hasPermission: (resource: string, action: string) => boolean
+  hasPermissionCode: (permissionCode: string) => boolean
   hasAnyPermission: (permissions: Permission[]) => boolean
   hasAllPermissions: (permissions: Permission[]) => boolean
   checkPermissionAsync: (resource: string, action: string) => Promise<boolean>
@@ -18,158 +19,74 @@ export interface UsePermissionReturn {
   isAdmin: Ref<boolean>
   isSuperAdmin: Ref<boolean>
   loading: Ref<boolean>
-  fetchUserPermissions: () => Promise<void>
-  fetchUserRoles: () => Promise<void>
-  checkSuperAdmin: () => Promise<void>
+  fetchUserPermissions: () => Promise<boolean>
+  fetchUserRoles: () => Promise<boolean>
+  checkSuperAdmin: () => Promise<boolean>
 }
 
 export function usePermission(): UsePermissionReturn {
-  const userStore = useUserStore()
-
-  const userPermissions = ref<string[]>([])
-  const userRoles = ref<string[]>([])
-  const loading = ref(false)
-  const isSuperAdmin = ref(false)
-
-  const permissions = computed(() => userPermissions.value)
-
-  const roles = computed(() => userRoles.value)
+  const permissionStore = usePermissionStore()
+  const { currentPermissionKeys, currentRoles, isSuperAdmin, contextLoading } = storeToRefs(permissionStore)
 
   const isAdmin = computed(() => {
-    return roles.value.some(role => ['admin', 'super_admin'].includes(role)) || isSuperAdmin.value
+    return currentRoles.value.includes('admin') || isSuperAdmin.value
   })
 
-  async function checkSuperAdmin(): Promise<void> {
-    if (!userStore.user?.id)
-      return
-
-    try {
-      const response = await casbinApi.checkSuperAdmin(userStore.user.id)
-      if (response.code === 0 && response.data) {
-        isSuperAdmin.value = response.data.isSuperAdmin
-      }
-    }
-    catch (error) {
-      console.error('检查超级管理员状态失败:', error)
-    }
-  }
-
-  async function fetchUserPermissions(): Promise<void> {
-    if (!userStore.user?.id)
-      return
-
-    loading.value = true
-    try {
-      const departmentId = 'default'
-      const response = await casbinApi.getUserPermissions(userStore.user.id, departmentId)
-      if (response.code === 0 && response.data) {
-        userPermissions.value = response.data
-      }
-    }
-    catch (error) {
-      console.error('获取用户权限失败:', error)
-    }
-    finally {
-      loading.value = false
-    }
-  }
-
-  async function fetchUserRoles(): Promise<void> {
-    if (!userStore.user?.id)
-      return
-
-    loading.value = true
-    try {
-      const departmentId = 'default'
-      const response = await casbinApi.getUserRoles(userStore.user.id, departmentId)
-      if (response.code === 0 && response.data) {
-        userRoles.value = response.data
-      }
-    }
-    catch (error) {
-      console.error('获取用户角色失败:', error)
-    }
-    finally {
-      loading.value = false
-    }
+  async function refreshContext(): Promise<boolean> {
+    return permissionStore.fetchContext(permissionStore.currentDepartmentId || undefined)
   }
 
   function hasPermission(resource: string, action: string): boolean {
-    if (isAdmin.value || isSuperAdmin.value)
-      return true
+    return permissionStore.hasPermission(resource, action)
+  }
 
-    const permissionKey = `${resource}:${action}`
-    return permissions.value.includes(permissionKey)
-      || permissions.value.includes(`${resource}:*`)
-      || permissions.value.includes('*:*')
+  function hasPermissionCode(permissionCode: string): boolean {
+    return permissionStore.hasPermissionCode(permissionCode)
   }
 
   async function checkPermissionAsync(resource: string, action: string): Promise<boolean> {
-    if (isAdmin.value || isSuperAdmin.value)
-      return true
-
-    if (!userStore.user?.id)
-      return false
-
-    try {
-      const departmentId = 'default'
-      const response = await casbinApi.checkUserPermission({
-        userId: userStore.user.id,
-        departmentId,
-        resource,
-        action,
-      })
-      return response.code === 0 && response.data?.allowed === true
+    if (!permissionStore.initialized) {
+      await permissionStore.initialize()
     }
-    catch (error) {
-      console.error('权限检查失败:', error)
-      return false
-    }
+
+    return permissionStore.hasPermission(resource, action)
   }
 
   function hasAnyPermission(permissionList: Permission[]): boolean {
-    if (isAdmin.value || isSuperAdmin.value)
-      return true
-
-    return permissionList.some(
-      p => hasPermission(p.resource, p.action),
-    )
+    return permissionList.some(permission => hasPermission(permission.resource, permission.action))
   }
 
   function hasAllPermissions(permissionList: Permission[]): boolean {
-    if (isAdmin.value || isSuperAdmin.value)
-      return true
-
-    return permissionList.every(
-      p => hasPermission(p.resource, p.action),
-    )
+    return permissionList.every(permission => hasPermission(permission.resource, permission.action))
   }
 
   return {
     hasPermission,
+    hasPermissionCode,
     hasAnyPermission,
     hasAllPermissions,
     checkPermissionAsync,
-    permissions,
-    roles,
+    permissions: currentPermissionKeys,
+    roles: currentRoles,
     isAdmin,
     isSuperAdmin,
-    loading,
-    fetchUserPermissions,
-    fetchUserRoles,
-    checkSuperAdmin,
+    loading: contextLoading,
+    fetchUserPermissions: refreshContext,
+    fetchUserRoles: refreshContext,
+    checkSuperAdmin: refreshContext,
   }
 }
 
 export function useRolePermission() {
-  const userStore = useUserStore()
+  const permissionStore = usePermissionStore()
+  const { currentRoles } = storeToRefs(permissionStore)
 
   const hasRole = computed(() => {
-    return (role: string) => userStore.userRole === role
+    return (role: string) => currentRoles.value.includes(role)
   })
 
   const hasAnyRole = computed(() => {
-    return (roles: string[]) => roles.includes(userStore.userRole)
+    return (roles: string[]) => roles.some(role => currentRoles.value.includes(role))
   })
 
   return {

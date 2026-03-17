@@ -68,8 +68,8 @@ export const termApi = {
   /**
    * 获取学期下拉列表
    */
-  getOptions: (): Promise<ApiResponse<Array<{ id: string, name: string }>>> => {
-    return http.get<Array<{ id: string, name: string }>>(`${BASE_PATH}/options`)
+  getOptions: (): Promise<ApiResponse<Array<{ id: string, name: string, value: string, label: string, isCurrent: boolean }>>> => {
+    return http.get<Array<{ id: string, name: string, value: string, label: string, isCurrent: boolean }>>(`${BASE_PATH}/options`)
   },
 
   /**
@@ -77,5 +77,17 @@ export const termApi = {
    */
   getCurrent: (): Promise<ApiResponse<TermResp>> => {
     return http.get<TermResp>(`${BASE_PATH}/current`)
+  },
+
+  setCurrent: (id: string): Promise<ApiResponse<TermResp>> => {
+    return http.put<TermResp>(`${BASE_PATH}/${id}/current`)
+  },
+
+  close: (id: string): Promise<ApiResponse<TermResp>> => {
+    return http.put<TermResp>(`${BASE_PATH}/${id}/close`)
+  },
+
+  sync: (data?: { bridgeName?: string }): Promise<ApiResponse<TermResp[]>> => {
+    return http.post<TermResp[]>(`${BASE_PATH}/sync`, data || {})
   },
 }
