@@ -93,6 +93,14 @@ const columns: DataTableColumns<RoleResp> = [
     },
   },
   {
+    title: '预置保护',
+    key: 'preset',
+    width: 100,
+    render: row => row.type === 'system'
+      ? h(NTag, { type: 'info', size: 'small', round: true }, () => '预置')
+      : h(NTag, { type: 'default', size: 'small', round: true }, () => '自定义'),
+  },
+  {
     title: '状态',
     key: 'status',
     width: 100,
@@ -355,7 +363,7 @@ function handleDelete(id: string) {
           <NInput
             v-model:value="formData.code"
             placeholder="请输入角色编码"
-            :disabled="modalType === 'edit'"
+            :disabled="modalType === 'edit' || formData.type === 'system'"
           />
         </NFormItem>
         <NFormItem label="描述" path="description">

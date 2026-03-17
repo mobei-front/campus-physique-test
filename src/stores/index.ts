@@ -1,5 +1,7 @@
 export { useAppStore } from './app'
 export { usePermissionStore } from './permission'
 export { usePreferencesStore } from './preferences'
+export { useStudentStore } from './student'
 export { useTabsStore } from './tabs'
+export { useTermStore } from './term'
 export { useUserStore } from './user'

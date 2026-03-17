@@ -4,10 +4,20 @@
 
 import type {
   ApiResponse,
+  CasbinContextResp,
+  CasbinDataPermission,
+  CasbinDataPermissionRequest,
   CasbinGrouping,
+  CasbinGroupingListResp,
   CasbinPolicy,
   CasbinPolicyListResp,
+  CasbinResolveDataScopeRequest,
+  CasbinResolveDataScopeResp,
+  CasbinRolePermissionsResp,
   CasbinStatusResp,
+  CasbinSuperAdminListResp,
+  CasbinUserPermissionsResp,
+  CasbinUserRolesResp,
   EnforceResp,
   RbacCheckPermissionRequest,
   RbacRolePermissionRequest,
@@ -42,6 +52,13 @@ export const casbinApi = {
     return http.post<void>(`${BASE_PATH}/save`)
   },
 
+  /**
+   * 获取当前登录用户的权限上下文
+   */
+  getContext: (departmentId?: string): Promise<ApiResponse<CasbinContextResp>> => {
+    return http.get<CasbinContextResp>(`${BASE_PATH}/context`, { params: { departmentId } })
+  },
+
   // ==================== 策略管理 ====================
 
   /**
@@ -70,8 +87,8 @@ export const casbinApi = {
   /**
    * 获取所有分组策略
    */
-  groupings: (): Promise<ApiResponse<{ groupings: CasbinGrouping[] }>> => {
-    return http.get<{ groupings: CasbinGrouping[] }>(`${BASE_PATH}/groupings`)
+  groupings: (): Promise<ApiResponse<CasbinGroupingListResp>> => {
+    return http.get<CasbinGroupingListResp>(`${BASE_PATH}/groupings`)
   },
 
   /**
@@ -102,8 +119,8 @@ export const casbinApi = {
   /**
    * 获取用户角色
    */
-  getUserRoles: (userId: string, departmentId: string): Promise<ApiResponse<string[]>> => {
-    return http.get<string[]>(`${BASE_PATH}/rbac/users/roles`, { params: { userId, departmentId } })
+  getUserRoles: (userId: string, departmentId: string): Promise<ApiResponse<CasbinUserRolesResp>> => {
+    return http.get<CasbinUserRolesResp>(`${BASE_PATH}/rbac/users/roles`, { params: { userId, departmentId } })
   },
 
   /**
@@ -125,8 +142,8 @@ export const casbinApi = {
   /**
    * 获取用户权限
    */
-  getUserPermissions: (userId: string, departmentId: string): Promise<ApiResponse<string[]>> => {
-    return http.get<string[]>(`${BASE_PATH}/rbac/users/permissions`, { params: { userId, departmentId } })
+  getUserPermissions: (userId: string, departmentId: string): Promise<ApiResponse<CasbinUserPermissionsResp>> => {
+    return http.get<CasbinUserPermissionsResp>(`${BASE_PATH}/rbac/users/permissions`, { params: { userId, departmentId } })
   },
 
   /**
@@ -141,8 +158,8 @@ export const casbinApi = {
   /**
    * 获取角色权限
    */
-  getRolePermissions: (roleCode: string, departmentId: string): Promise<ApiResponse<string[]>> => {
-    return http.get<string[]>(`${BASE_PATH}/rbac/roles/permissions`, { params: { roleCode, departmentId } })
+  getRolePermissions: (roleCode: string, departmentId: string): Promise<ApiResponse<CasbinRolePermissionsResp>> => {
+    return http.get<CasbinRolePermissionsResp>(`${BASE_PATH}/rbac/roles/permissions`, { params: { roleCode, departmentId } })
   },
 
   /**
@@ -159,13 +176,48 @@ export const casbinApi = {
     return http.delete<void>(`${BASE_PATH}/rbac/roles/permissions`, { body: data })
   },
 
+  /**
+   * 获取角色数据权限
+   */
+  getRoleDataPermissions: (roleCode: string, departmentId: string): Promise<ApiResponse<CasbinDataPermission[]>> => {
+    return http.get<CasbinDataPermission[]>(`${BASE_PATH}/rbac/data-permissions`, { params: { roleCode, departmentId } })
+  },
+
+  /**
+   * 配置角色数据权限
+   */
+  addDataPermission: (data: CasbinDataPermissionRequest): Promise<ApiResponse<void>> => {
+    return http.post<void>(`${BASE_PATH}/rbac/data-permissions`, data)
+  },
+
+  /**
+   * 删除角色数据权限
+   */
+  removeDataPermission: (data: CasbinDataPermissionRequest): Promise<ApiResponse<void>> => {
+    return http.delete<void>(`${BASE_PATH}/rbac/data-permissions`, { body: data })
+  },
+
+  /**
+   * 获取用户数据权限
+   */
+  getUserDataPermissions: (userId: string, departmentId: string): Promise<ApiResponse<CasbinDataPermission[]>> => {
+    return http.get<CasbinDataPermission[]>(`${BASE_PATH}/rbac/users/data-permissions`, { params: { userId, departmentId } })
+  },
+
+  /**
+   * 解析用户有效数据范围
+   */
+  resolveUserDataScope: (data: CasbinResolveDataScopeRequest): Promise<ApiResponse<CasbinResolveDataScopeResp>> => {
+    return http.post<CasbinResolveDataScopeResp>(`${BASE_PATH}/rbac/users/resolve-data-scope`, data)
+  },
+
   // ==================== 超级管理员管理 ====================
 
   /**
    * 获取超级管理员列表
    */
-  getSuperAdmins: (): Promise<ApiResponse<string[]>> => {
-    return http.get<string[]>(`${BASE_PATH}/super-admin`)
+  getSuperAdmins: (): Promise<ApiResponse<CasbinSuperAdminListResp>> => {
+    return http.get<CasbinSuperAdminListResp>(`${BASE_PATH}/super-admin`)
   },
 
   /**

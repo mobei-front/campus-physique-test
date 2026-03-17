@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import { mobileLayout } from './mobileLayout'
 import { pcLayoutRoutes } from './pcLayout'
 
-export const WHITE_LIST = ['/auth/login', '/auth/casLogin', '/auth/register', '/404']
+export const WHITE_LIST = ['/auth/login', '/auth/casLogin', '/auth/register', '/403', '/404']
 
 const publicRoutes: RouteRecordRaw[] = [
   {
@@ -53,6 +53,12 @@ const routes: RouteRecordRaw[] = [
   ...pcLayoutRoutes,
   ...mobileLayout,
   redirectRoute,
+  {
+    path: '/403',
+    name: 'Forbidden',
+    component: () => import('@/views/403.vue'),
+    meta: { title: '无权访问' },
+  },
   {
     path: '/404',
     name: 'NotFound',

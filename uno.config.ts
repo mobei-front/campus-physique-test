@@ -1,7 +1,7 @@
 import presetRemToPx from '@unocss/preset-rem-to-px'
 import presetTagify from '@unocss/preset-tagify'
 import presetWind4 from '@unocss/preset-wind4'
-import { defineConfig, presetAttributify, presetIcons, presetTypography, presetWebFonts } from 'unocss'
+import { defineConfig, presetAttributify, presetIcons, presetTypography } from 'unocss'
 
 export default defineConfig({
   presets: [
@@ -14,13 +14,6 @@ export default defineConfig({
     presetTypography(),
     presetTagify(),
     presetRemToPx(),
-    presetWebFonts({
-      provider: 'google',
-      fonts: {
-        sans: 'Inter:400,500,600,700',
-        mono: 'Fira Code:400,500,600',
-      },
-    }),
   ],
   theme: {
     colors: {

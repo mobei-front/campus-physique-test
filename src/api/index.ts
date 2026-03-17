@@ -14,6 +14,9 @@ export { departmentApi } from './department'
 // 请求工具导出
 export { http, interceptorManager, request, tokenManager } from './request'
 export { roleApi } from './role'
+export { studentApi } from './student'
+export { teacherApi } from './teacher'
+export { syncCenterApi } from './sync-center'
 export { systemLogApi } from './system-log'
 export { termApi } from './term'
 export { testItemApi } from './test-item'
@@ -30,6 +33,10 @@ export type {
   PageData,
   PageRequest,
   RoleResp,
+  StudentResp,
+  StudentStatusNoMappingSummaryResp,
+  SyncOverviewResp,
+  SyncResultResp,
   TermResp,
   TestItemResp,
   TestResultResp,
