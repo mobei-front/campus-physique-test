@@ -22,6 +22,8 @@ declare module 'vue' {
     MobileSectionCard: typeof import('./src/components/mobile/MobileSectionCard.vue')['default']
     NForm: typeof import('naive-ui')['NForm']
     NFormItem: typeof import('naive-ui')['NFormItem']
+    NInput: typeof import('naive-ui')['NInput']
+    NModal: typeof import('naive-ui')['NModal']
     NSelect: typeof import('naive-ui')['NSelect']
     NSpin: typeof import('naive-ui')['NSpin']
     NUploadDragger: typeof import('naive-ui')['NUploadDragger']

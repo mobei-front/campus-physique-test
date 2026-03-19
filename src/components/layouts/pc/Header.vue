@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInst, FormRules } from 'naive-ui'
+import type { ChangePasswordRequest } from '@/api'
 import { useFullscreen, useNow } from '@vueuse/core'
 import {
   NButton,
@@ -7,10 +9,11 @@ import {
   NSpace,
   NTooltip,
 } from 'naive-ui'
-import { computed, h } from 'vue'
+import { computed, h, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import FormModal from '@/components/common/FormModal.vue'
 import { useNaiveUIHooks } from '@/components/NaiveUIHooksProvider'
-import { useRouteEnhancements } from '@/composables'
+import { useLoading, useRouteEnhancements } from '@/composables'
 import { usePermissionStore, useTermStore, useUserStore } from '@/stores'
 
 const route = useRoute()
@@ -20,6 +23,7 @@ const permissionStore = usePermissionStore()
 const termStore = useTermStore()
 const { message, dialog } = useNaiveUIHooks()
 const { pageTitle, refreshRoute } = useRouteEnhancements()
+const { wrap } = useLoading()
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 const now = useNow({ interval: 60_000 })
 
@@ -91,10 +95,72 @@ const userDropdownOptions = [
   },
 ]
 
+// 修改密码相关
+const showPasswordModal = ref(false)
+const passwordFormData = reactive<ChangePasswordRequest & { confirmPassword: string }>({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+})
+
+const passwordFields = [
+  {
+    name: 'oldPassword',
+    label: '旧密码',
+    type: 'password' as const,
+    placeholder: '请输入旧密码',
+  },
+  {
+    name: 'newPassword',
+    label: '新密码',
+    type: 'password' as const,
+    placeholder: '请输入新密码',
+  },
+  {
+    name: 'confirmPassword',
+    label: '确认密码',
+    type: 'password' as const,
+    placeholder: '请再次输入新密码',
+  },
+]
+
+const passwordFormRules: FormRules = {
+  oldPassword: [
+    { required: true, message: '请输入旧密码', trigger: 'blur' },
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, max: 64, message: '密码长度为6-64个字符', trigger: 'blur' },
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认新密码', trigger: 'blur' },
+    {
+      validator: (_rule, value: string) => value === passwordFormData.newPassword,
+      message: '两次输入的密码不一致',
+      trigger: 'blur',
+    },
+  ],
+}
+
+async function handlePasswordSubmit() {
+  const payload: ChangePasswordRequest = {
+    oldPassword: passwordFormData.oldPassword,
+    newPassword: passwordFormData.newPassword,
+  }
+
+  const success = await wrap(() => userStore.changePassword(payload))
+  if (success) {
+    showPasswordModal.value = false
+    message.success('密码修改成功')
+  }
+}
+
 async function handleUserDropdownSelect(key: string) {
   switch (key) {
-    case 'profile':
     case 'password':
+      showPasswordModal.value = true
+      break
+    case 'profile':
     case 'preferences':
       message.info('该功能正在完善中')
       break
@@ -238,6 +304,17 @@ void termStore.initialize()
       </NSpace>
     </div>
   </header>
+
+  <!-- 修改密码对话框 -->
+  <FormModal
+    v-model:show="showPasswordModal"
+    title="修改密码"
+    :form-model="passwordFormData"
+    :form-rules="passwordFormRules"
+    :fields="passwordFields"
+    @submit="handlePasswordSubmit"
+    @cancel="showPasswordModal = false"
+  />
 </template>
 
 <style scoped>

@@ -150,7 +150,7 @@ const formRules: FormRules = {
     { required: true, message: '请选择测试项目', trigger: 'change' },
   ],
   score: [
-    { required: true, message: '请输入成绩', trigger: 'blur' },
+    { required: true, message: '请输入成绩', trigger: 'blur', type: 'number' },
   ],
   testDate: [
     { required: true, message: '请选择测试日期', trigger: 'change' },
@@ -263,7 +263,6 @@ const columns = computed<DataTableColumns<StudentTestResult>>(() => {
   const testItemColumns = testItemsDetail.value.map(testItem => ({
     title: testItem.name,
     key: testItem.id,
-    width: 120,
     render: (row: StudentTestResult) => {
       const score = row[testItem.id]
       return score !== undefined ? `${score} ${testItem.unit}` : '-'

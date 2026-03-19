@@ -23,7 +23,7 @@ import { ref, watch } from 'vue'
 export interface FormField {
   name: string
   label: string
-  type: 'input' | 'textarea' | 'number' | 'select' | 'date' | 'checkbox' | 'radio' | 'switch' | 'text'
+  type: 'input' | 'textarea' | 'number' | 'select' | 'date' | 'checkbox' | 'radio' | 'switch' | 'text' | 'password'
   placeholder?: string
   options?: Array<{ label: string, value: any }>
   multiple?: boolean
@@ -157,6 +157,16 @@ defineExpose({
                 :placeholder="field.placeholder"
                 :disabled="field.disabled"
                 :rows="field.rows || 4"
+              />
+            </template>
+            <template v-else-if="field.type === 'password'">
+              <NInput
+                v-model:value="formModel[field.name]"
+                show-password-on="click"
+                type="password"
+                :placeholder="field.placeholder"
+                :disabled="field.disabled"
+                clearable
               />
             </template>
             <template v-else-if="field.type === 'number'">
