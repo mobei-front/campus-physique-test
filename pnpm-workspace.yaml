@@ -47,3 +47,7 @@ catalogs:
     '@vue/tsconfig': ^0.8.1
   types:
     '@types/node': ^24.11.0
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
