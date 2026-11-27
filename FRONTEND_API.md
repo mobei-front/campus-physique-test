@@ -2,7 +2,7 @@
 
 ## 基础信息
 
-- **Base URL**: `http://118.178.87.7:8364/api/v1`
+- **Base URL**: `https://izbp1aky96260o40kl6e68z.tail9508a9.ts.net/api/v1`
 - **认证方式**: Bearer Token (JWT)
 - **请求格式**: `application/json`
 - **响应格式**: `application/json`
