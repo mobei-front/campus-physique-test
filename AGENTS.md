@@ -176,16 +176,16 @@ pnpm lint:eslint
 **.env (基础配置)**:
 
 ```bash
-VITE_API_BASE_URL = /api
+VITE_APP_API_BASE_URL = http://118.178.87.7/
 VITE_APP_NAME = 数智体测管理平台
 VITE_PREFERRED_LOGIN_METHOD = manual
-VITE_CAS_LOGIN_URL = /api/v1/cas/login
+VITE_CAS_LOGIN_URL = http://118.178.87.7/api/v1/cas/login
 ```
 
 **.env.development (开发环境)**:
 
 ```bash
-VITE_APP_API_BASE_URL=http://127.0.0.1:8080
+VITE_APP_API_BASE_URL=http://118.178.87.7/
 ```
 
 ## 核心功能模块
@@ -311,7 +311,7 @@ if (import.meta.hot) {
 
 ### 接口规范
 
-- **Base URL**: `http://127.0.0.1:8080/api/v1` (开发环境)
+- **Base URL**: `http://118.178.87.7/api/v1`
 - **认证方式**: Bearer Token
 - **请求格式**: `application/json`
 - **响应格式**: `application/json`

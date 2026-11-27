@@ -129,7 +129,7 @@ export const interceptorManager = new InterceptorManager()
 
 // ==================== 默认配置 ====================
 
-const DEFAULT_BASE_URL = import.meta.env.VITE_APP_API_BASE_URL || 'http://localhost:8080'
+const DEFAULT_BASE_URL = import.meta.env.VITE_APP_API_BASE_URL || 'http://118.178.87.7/'
 const DEFAULT_TIMEOUT = 30000
 
 // ==================== 辅助函数 ====================
@@ -210,7 +210,7 @@ async function tryRefreshToken(): Promise<string | null> {
   }
 
   try {
-    const response = await fetch(`${DEFAULT_BASE_URL}/api/v1/auth/refresh`, {
+    const response = await fetch(buildUrl(DEFAULT_BASE_URL, '/api/v1/auth/refresh'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
