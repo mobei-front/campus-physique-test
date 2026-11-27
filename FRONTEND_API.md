@@ -2,7 +2,7 @@
 
 ## 基础信息
 
-- **Base URL**: `http://118.178.87.7/api/v1`
+- **Base URL**: `http://118.178.87.7:8364/api/v1`
 - **认证方式**: Bearer Token (JWT)
 - **请求格式**: `application/json`
 - **响应格式**: `application/json`
