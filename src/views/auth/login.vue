@@ -22,19 +22,12 @@ function handleRegisterSuccess() {
     <main class="login-stage">
       <section class="login-brand-panel">
         <div class="brand-lockup">
-          <img
-            src="/logo.png"
-            alt="数智体测平台"
-            class="logo-image"
-          >
-          <div>
-            <p class="brand-school">
-              江西工业贸易职业技术学院
-            </p>
-            <p class="brand-subtitle">
-              Physical Test Operations Console
-            </p>
-          </div>
+          <p class="brand-school">
+            数智体测平台
+          </p>
+          <p class="brand-subtitle">
+            Physical Test Operations Console
+          </p>
         </div>
 
         <div class="brand-copy">
@@ -173,19 +166,14 @@ function handleRegisterSuccess() {
 
 .brand-lockup {
   display: inline-flex;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   padding: 14px 18px;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.7);
   box-shadow: 0 24px 60px -42px rgba(15, 23, 42, 0.24);
-}
-
-.logo-image {
-  height: 56px;
-  width: auto;
-  object-fit: contain;
 }
 
 .brand-school,
@@ -359,10 +347,6 @@ function handleRegisterSuccess() {
 
   .system-title {
     font-size: 40px;
-  }
-
-  .logo-image {
-    height: 48px;
   }
 
   .login-card-title {

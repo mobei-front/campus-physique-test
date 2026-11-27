@@ -20,16 +20,9 @@ const systemName = '数智体测平台'
   >
     <router-link to="/pc/dashboard" class="logo-link">
       <div class="logo-content">
-        <img
-          src="/logo.png"
-          :alt="systemName"
-          class="logo-image"
-        >
-        <transition name="fade">
-          <span v-if="!collapsed" class="system-name">
-            {{ systemName }}
-          </span>
-        </transition>
+        <span class="system-name">
+          {{ systemName }}
+        </span>
       </div>
     </router-link>
   </div>
@@ -71,17 +64,6 @@ const systemName = '数智体测平台'
   gap: 0;
 }
 
-.logo-image {
-  height: 40px;
-  width: auto;
-  object-fit: contain;
-  transition: all 0.3s ease;
-}
-
-.is-collapsed .logo-image {
-  height: 32px;
-}
-
 .system-name {
   font-size: 16px;
   font-weight: 600;
@@ -91,13 +73,11 @@ const systemName = '数智体测平台'
   text-overflow: ellipsis;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.is-collapsed .system-name {
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
 }
 </style>
