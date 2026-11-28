@@ -47,6 +47,11 @@ jobs:
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
 
+      # SPA history 路由兜底：GitHub Pages 对未匹配路径返回 404.html，
+      # 复制 index.html 使刷新任意前端路由时都能正常加载应用
+      - name: Generate SPA fallback page
+        run: cp dist/index.html dist/404.html
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
