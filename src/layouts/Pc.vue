@@ -169,7 +169,7 @@ function filterMenuOptions(options: AppMenuOption[]): MenuOption[] {
 
         <div v-if="!appStore.sidebarCollapsed" class="sider-intro-card">
           <div class="sider-kicker">
-            数智体测后台
+            数智体测管理平台
           </div>
           <p class="sider-title">
             把学期、班级、项目和成绩统一到一条稳定的工作流里。
@@ -243,7 +243,7 @@ function filterMenuOptions(options: AppMenuOption[]): MenuOption[] {
 
         <footer class="admin-footer">
           <div class="footer-content">
-            <span>数智体测平台 © {{ currentYear }}</span>
+            <span>数智体测管理平台 © {{ currentYear }}</span>
             <span class="footer-divider" />
             <span>教学数据运营后台</span>
             <span class="footer-divider" />
