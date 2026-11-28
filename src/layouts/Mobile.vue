@@ -112,13 +112,13 @@ watch(() => route.fullPath, async () => {
 
         <div class="flex-1 min-w-0">
           <div class="text-[11px] text-slate-400 tracking-[0.2em] flex gap-2 uppercase items-center">
-            <span>数智体测</span>
+            <span>数智体测管理平台</span>
             <span class="rounded-full bg-primary-500 h-1 w-1" />
             <span>{{ currentDateLabel }}</span>
           </div>
           <div class="mt-1 flex gap-2 items-center">
             <h1 class="text-[17px] text-slate-900 font-semibold truncate">
-              {{ route.meta?.title || '数智体测平台' }}
+              {{ route.meta?.title || '数智体测管理平台' }}
             </h1>
             <span
               class="text-[11px] font-medium px-2 py-0.5 rounded-full inline-flex shrink-0 items-center"

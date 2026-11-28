@@ -10,7 +10,7 @@ const appStore = useAppStore()
 
 const collapsed = computed(() => props.collapsed ?? appStore.sidebarCollapsed)
 
-const systemName = '数智体测平台'
+const systemName = '数智体测管理平台'
 </script>
 
 <template>

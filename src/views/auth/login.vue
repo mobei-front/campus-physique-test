@@ -23,7 +23,7 @@ function handleRegisterSuccess() {
       <section class="login-brand-panel">
         <div class="brand-lockup">
           <p class="brand-school">
-            数智体测平台
+            数智体测管理平台
           </p>
           <p class="brand-subtitle">
             Physical Test Operations Console
@@ -33,7 +33,7 @@ function handleRegisterSuccess() {
         <div class="brand-copy">
           <span class="brand-badge">教学运营工作台</span>
           <h1 class="system-title">
-            数智体测平台
+            数智体测管理平台
           </h1>
           <p class="system-description">
             把学期、班级、项目、成绩和移动端查询入口收拢到一套更稳定的体测业务界面里，减少老师在多个页面之间来回切换。
